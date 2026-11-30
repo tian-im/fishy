@@ -1,6 +1,6 @@
 <template>
-  <div class="day-tabs">
-    <div class="tabs-scroll">
+  <div class="bg-base-200 py-3">
+    <div class="flex gap-2.5 overflow-x-auto px-4 pb-2">
       <DayCard
         v-for="(day, index) in days"
         :key="index"
@@ -36,33 +36,3 @@ defineProps({
 
 defineEmits(['select'])
 </script>
-
-<style scoped>
-.day-tabs {
-  padding: 12px 0;
-  background: #f8fafb;
-}
-
-.tabs-scroll {
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  padding: 0 16px 8px;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-}
-
-.tabs-scroll::-webkit-scrollbar {
-  height: 4px;
-}
-
-.tabs-scroll::-webkit-scrollbar-track {
-  background: #e8e8e8;
-  border-radius: 2px;
-}
-
-.tabs-scroll::-webkit-scrollbar-thumb {
-  background: #bdc3c7;
-  border-radius: 2px;
-}
-</style>

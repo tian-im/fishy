@@ -1,14 +1,16 @@
 <template>
-  <div class="chart-section">
-    <div class="section-header">
-      <h3>🌊 Wave & Swell</h3>
-      <div class="swell-info">
-        <span class="info-badge">↗ {{ swellDirectionText }}</span>
-        <span class="info-badge">⏱ {{ avgPeriod }}s</span>
+  <div class="card bg-base-100 shadow-sm">
+    <div class="card-body p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-base font-semibold text-base-content">🌊 Wave &amp; Swell</h3>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="badge badge-primary badge-outline badge-sm">↗ {{ swellDirectionText }}</span>
+          <span class="badge badge-primary badge-outline badge-sm">⏱ {{ avgPeriod }}s</span>
+        </div>
       </div>
-    </div>
-    <div class="chart-container">
-      <v-chart :option="chartOption" autoresize />
+      <div class="h-[200px]">
+        <v-chart :option="chartOption" autoresize />
+      </div>
     </div>
   </div>
 </template>
@@ -22,6 +24,7 @@ import { LineChart } from 'echarts/charts'
 import { GridComponent, TooltipComponent, LegendComponent } from 'echarts/components'
 import { degreesToCompass, convertHeight } from '../../utils/format.js'
 import { useUnits } from '../../composables/useUnits.js'
+import { chartColors } from '../../utils/chartColors.js'
 
 use([CanvasRenderer, LineChart, GridComponent, TooltipComponent, LegendComponent])
 
@@ -93,15 +96,15 @@ const chartOption = computed(() => {
         type: 'line',
         smooth: true,
         data: convertedWaves,
-        lineStyle: { color: '#2980b9', width: 2 },
-        itemStyle: { color: '#2980b9' },
+        lineStyle: { color: chartColors.primary, width: 2 },
+        itemStyle: { color: chartColors.primary },
         areaStyle: {
           color: {
             type: 'linear',
             x: 0, y: 0, x2: 0, y2: 1,
             colorStops: [
-              { offset: 0, color: 'rgba(41, 128, 185, 0.2)' },
-              { offset: 1, color: 'rgba(41, 128, 185, 0.02)' }
+              { offset: 0, color: 'rgba(0, 105, 255, 0.2)' },
+              { offset: 1, color: 'rgba(0, 105, 255, 0.02)' }
             ]
           }
         }
@@ -111,52 +114,10 @@ const chartOption = computed(() => {
         type: 'line',
         smooth: true,
         data: convertedSwells,
-        lineStyle: { color: '#e67e22', width: 2, type: 'dashed' },
-        itemStyle: { color: '#e67e22' }
+        lineStyle: { color: chartColors.secondary, width: 2, type: 'dashed' },
+        itemStyle: { color: chartColors.secondary }
       }
     ]
   }
 })
 </script>
-
-<style scoped>
-.chart-section {
-  background: white;
-  border-radius: 12px;
-  padding: 16px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-}
-
-.section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.section-header h3 {
-  margin: 0;
-  font-size: 16px;
-  color: #2c3e50;
-}
-
-.swell-info {
-  display: flex;
-  gap: 6px;
-}
-
-.info-badge {
-  font-size: 11px;
-  padding: 2px 8px;
-  border-radius: 10px;
-  background: #f0f8ff;
-  color: #2980b9;
-  font-weight: 500;
-}
-
-.chart-container {
-  height: 200px;
-}
-</style>

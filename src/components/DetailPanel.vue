@@ -1,14 +1,14 @@
 <template>
-  <div class="detail-panel">
-    <div class="panel-header">
-      <h2>{{ formattedDate }}</h2>
-      <div class="panel-meta">
-        <span class="meta-badge">{{ weatherEmoji }} {{ weatherDesc }}</span>
-        <span class="meta-badge">🌡 {{ formattedSeaTemp }}</span>
+  <div class="p-4">
+    <div class="mb-4">
+      <h2 class="mb-2 text-xl text-base-content">{{ formattedDate }}</h2>
+      <div class="flex flex-wrap gap-2">
+        <span class="badge badge-primary badge-sm">{{ weatherEmoji }} {{ weatherDesc }}</span>
+        <span class="badge badge-outline badge-primary badge-sm">🌡 {{ formattedSeaTemp }}</span>
       </div>
     </div>
 
-    <div class="panel-grid">
+    <div class="flex flex-col gap-4">
       <BiteTimesSection
         :majors="biteTimes.majors"
         :minors="biteTimes.minors"
@@ -125,39 +125,3 @@ const avgCurrentDirection = computed(() => {
   return avg
 })
 </script>
-
-<style scoped>
-.detail-panel {
-  padding: 16px;
-}
-
-.panel-header {
-  margin-bottom: 16px;
-}
-
-.panel-header h2 {
-  margin: 0 0 8px 0;
-  font-size: 20px;
-  color: #2c3e50;
-}
-
-.panel-meta {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.meta-badge {
-  font-size: 12px;
-  padding: 4px 10px;
-  border-radius: 12px;
-  background: #f0f8ff;
-  color: #2980b9;
-}
-
-.panel-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-</style>

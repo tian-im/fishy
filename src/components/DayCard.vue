@@ -1,17 +1,17 @@
 <template>
   <div
-    class="day-card"
-    :class="{ active: isActive }"
+    class="flex w-[90px] shrink-0 cursor-pointer flex-col items-center gap-1 rounded-xl border-2 bg-base-100 p-2.5 text-center shadow-sm transition-all hover:-translate-y-0.5"
+    :class="isActive ? 'border-primary shadow-md' : 'border-transparent'"
     @click="$emit('select')"
   >
-    <div class="card-date">{{ formattedDate }}</div>
-    <div class="card-day">{{ dayName }}</div>
-    <div class="card-weather">{{ weatherEmoji }}</div>
-    <div class="card-temp">{{ formattedTemp }}</div>
-    <div class="card-wave">🌊 {{ formattedWave }}</div>
-    <div class="card-swell-period">{{ formattedSwellPeriod }}</div>
-    <div class="card-rating">
-      <span v-for="i in 5" :key="i" class="star" :class="{ filled: i <= stars }">🐟</span>
+    <div class="text-[11px] text-base-content/60">{{ formattedDate }}</div>
+    <div class="text-[13px] font-semibold text-base-content">{{ dayName }}</div>
+    <div class="text-2xl">{{ weatherEmoji }}</div>
+    <div class="text-xs text-base-content/80">{{ formattedTemp }}</div>
+    <div class="text-[11px] text-primary">🌊 {{ formattedWave }}</div>
+    <div class="text-[10px] text-base-content/60">{{ formattedSwellPeriod }}</div>
+    <div class="flex justify-center gap-px">
+      <span v-for="i in 5" :key="i" class="text-[10px]" :class="i <= stars ? 'opacity-100' : 'opacity-30'">🐟</span>
     </div>
   </div>
 </template>
@@ -81,79 +81,3 @@ const stars = computed(() => {
   return 1
 })
 </script>
-
-<style scoped>
-.day-card {
-  flex: 0 0 auto;
-  width: 90px;
-  padding: 10px 8px;
-  background: white;
-  border: 2px solid transparent;
-  border-radius: 12px;
-  text-align: center;
-  cursor: pointer;
-  transition: all 0.2s;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-}
-
-.day-card:hover {
-  border-color: #2980b9;
-  transform: translateY(-2px);
-}
-
-.day-card.active {
-  border-color: #2980b9;
-  background: #f0f8ff;
-}
-
-.card-date {
-  font-size: 11px;
-  color: #7f8c8d;
-  margin-bottom: 2px;
-}
-
-.card-day {
-  font-size: 13px;
-  font-weight: 600;
-  color: #2c3e50;
-  margin-bottom: 6px;
-}
-
-.card-weather {
-  font-size: 24px;
-  margin-bottom: 4px;
-}
-
-.card-temp {
-  font-size: 12px;
-  color: #34495e;
-  margin-bottom: 4px;
-}
-
-.card-wave {
-  font-size: 11px;
-  color: #2980b9;
-  margin-bottom: 2px;
-}
-
-.card-swell-period {
-  font-size: 10px;
-  color: #7f8c8d;
-  margin-bottom: 6px;
-}
-
-.card-rating {
-  display: flex;
-  justify-content: center;
-  gap: 1px;
-}
-
-.star {
-  font-size: 10px;
-  opacity: 0.3;
-}
-
-.star.filled {
-  opacity: 1;
-}
-</style>

@@ -1,19 +1,19 @@
 <template>
-  <div class="current-section">
-    <div class="section-header">
-      <h3>🌀 Ocean Current</h3>
-    </div>
-    <div class="current-info">
-      <div class="current-stat">
-        <span class="stat-label">Velocity</span>
-        <span class="stat-value">{{ formattedVelocity }}</span>
-      </div>
-      <div class="current-stat">
-        <span class="stat-label">Direction</span>
-        <span class="stat-value">
-          <span class="direction-arrow" :style="{ transform: `rotate(${direction}deg)` }">↑</span>
-          {{ directionText }}
-        </span>
+  <div class="card bg-base-100 shadow-sm">
+    <div class="card-body p-4">
+      <h3 class="text-base font-semibold text-base-content">🌀 Ocean Current</h3>
+      <div class="flex gap-6">
+        <div class="flex flex-col gap-1">
+          <span class="text-[11px] uppercase text-base-content/60">Velocity</span>
+          <span class="text-base font-semibold text-base-content">{{ formattedVelocity }}</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <span class="text-[11px] uppercase text-base-content/60">Direction</span>
+          <span class="flex items-center gap-1.5 text-base font-semibold text-base-content">
+            <span class="inline-block text-lg text-primary" :style="{ transform: `rotate(${direction}deg)` }">↑</span>
+            {{ directionText }}
+          </span>
+        </div>
       </div>
     </div>
   </div>
@@ -43,50 +43,3 @@ const directionText = computed(() => {
   return degreesToCompass(props.direction)
 })
 </script>
-
-<style scoped>
-.current-section {
-  background: white;
-  border-radius: 12px;
-  padding: 16px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-}
-
-.section-header h3 {
-  margin: 0 0 12px 0;
-  font-size: 16px;
-  color: #2c3e50;
-}
-
-.current-info {
-  display: flex;
-  gap: 24px;
-}
-
-.current-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.stat-label {
-  font-size: 11px;
-  color: #7f8c8d;
-  text-transform: uppercase;
-}
-
-.stat-value {
-  font-size: 16px;
-  font-weight: 600;
-  color: #2c3e50;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.direction-arrow {
-  display: inline-block;
-  font-size: 18px;
-  color: #2980b9;
-}
-</style>
