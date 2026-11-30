@@ -1,18 +1,20 @@
 <template>
-  <div class="chart-section">
-    <div class="section-header">
-      <h3>🌊 Tide</h3>
-      <div class="tide-info">
-        <span v-for="(tide, i) in highTides" :key="'h' + i" class="tide-badge high">
-          H {{ formatTime(tide.time) }} {{ formatHeight(tide.height) }}
-        </span>
-        <span v-for="(tide, i) in lowTides" :key="'l' + i" class="tide-badge low">
-          L {{ formatTime(tide.time) }} {{ formatHeight(tide.height) }}
-        </span>
+  <div class="card bg-base-100 shadow-sm">
+    <div class="card-body p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-base font-semibold text-base-content">🌊 Tide</h3>
+        <div class="flex flex-wrap gap-1.5">
+          <span v-for="(tide, i) in highTides" :key="'h' + i" class="badge badge-success badge-sm">
+            H {{ formatTime(tide.time) }} {{ formatHeight(tide.height) }}
+          </span>
+          <span v-for="(tide, i) in lowTides" :key="'l' + i" class="badge badge-error badge-sm">
+            L {{ formatTime(tide.time) }} {{ formatHeight(tide.height) }}
+          </span>
+        </div>
       </div>
-    </div>
-    <div class="chart-container">
-      <v-chart :option="chartOption" autoresize />
+      <div class="h-[200px]">
+        <v-chart :option="chartOption" autoresize />
+      </div>
     </div>
   </div>
 </template>
@@ -26,6 +28,7 @@ import { LineChart } from 'echarts/charts'
 import { GridComponent, TooltipComponent, MarkPointComponent, MarkLineComponent } from 'echarts/components'
 import { convertHeight, formatTime } from '../../utils/format.js'
 import { useUnits } from '../../composables/useUnits.js'
+import { chartColors } from '../../utils/chartColors.js'
 
 use([CanvasRenderer, LineChart, GridComponent, TooltipComponent, MarkPointComponent, MarkLineComponent])
 
@@ -65,7 +68,7 @@ const chartOption = computed(() => {
       value: formatHeight(tide.height),
       symbol: 'pin',
       symbolSize: 40,
-      itemStyle: { color: '#27ae60' }
+      itemStyle: { color: chartColors.success }
     })),
     ...props.lowTides.map(tide => ({
       name: 'L',
@@ -76,7 +79,7 @@ const chartOption = computed(() => {
       value: formatHeight(tide.height),
       symbol: 'pin',
       symbolSize: 40,
-      itemStyle: { color: '#e74c3c' }
+      itemStyle: { color: chartColors.error }
     }))
   ]
 
@@ -85,14 +88,14 @@ const chartOption = computed(() => {
     const sunriseTime = new Date(props.sunrise).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })
     const idx = timeLabels.indexOf(sunriseTime)
     if (idx >= 0) {
-      markLines.push({ xAxis: idx, label: { formatter: '🌅', position: 'start' }, lineStyle: { color: '#f39c12', type: 'dashed' } })
+      markLines.push({ xAxis: idx, label: { formatter: '🌅', position: 'start' }, lineStyle: { color: chartColors.warning, type: 'dashed' } })
     }
   }
   if (props.sunset) {
     const sunsetTime = new Date(props.sunset).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })
     const idx = timeLabels.indexOf(sunsetTime)
     if (idx >= 0) {
-      markLines.push({ xAxis: idx, label: { formatter: '🌇', position: 'start' }, lineStyle: { color: '#e67e22', type: 'dashed' } })
+      markLines.push({ xAxis: idx, label: { formatter: '🌇', position: 'start' }, lineStyle: { color: '#fb923c', type: 'dashed' } })
     }
   }
 
@@ -119,14 +122,14 @@ const chartOption = computed(() => {
       type: 'line',
       smooth: true,
       data: convertedHeights,
-      lineStyle: { color: '#2980b9', width: 2 },
+      lineStyle: { color: chartColors.primary, width: 2 },
       areaStyle: {
         color: {
           type: 'linear',
           x: 0, y: 0, x2: 0, y2: 1,
           colorStops: [
-            { offset: 0, color: 'rgba(41, 128, 185, 0.3)' },
-            { offset: 1, color: 'rgba(41, 128, 185, 0.05)' }
+            { offset: 0, color: 'rgba(0, 105, 255, 0.3)' },
+            { offset: 1, color: 'rgba(0, 105, 255, 0.05)' }
           ]
         }
       },
@@ -136,54 +139,3 @@ const chartOption = computed(() => {
   }
 })
 </script>
-
-<style scoped>
-.chart-section {
-  background: white;
-  border-radius: 12px;
-  padding: 16px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-}
-
-.section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.section-header h3 {
-  margin: 0;
-  font-size: 16px;
-  color: #2c3e50;
-}
-
-.tide-info {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.tide-badge {
-  font-size: 11px;
-  padding: 2px 8px;
-  border-radius: 10px;
-  font-weight: 500;
-}
-
-.tide-badge.high {
-  background: #e8f8f0;
-  color: #27ae60;
-}
-
-.tide-badge.low {
-  background: #fde8e8;
-  color: #e74c3c;
-}
-
-.chart-container {
-  height: 200px;
-}
-</style>

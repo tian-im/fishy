@@ -116,20 +116,20 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="app">
+  <div class="min-h-screen bg-base-200">
     <HeaderBar @locationSelected="loadData" @locationUpdated="loadData" />
 
-    <div class="location-bar">
-      <span class="location-name">📍 {{ location.name }}</span>
-      <div class="unit-toggles">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-base-300 bg-base-100 px-4 py-2.5">
+      <span class="text-sm font-medium text-base-content">📍 {{ location.name }}</span>
+      <div class="flex gap-2">
         <UnitToggle v-model="windUnit" :units="windUnits" />
         <UnitToggle v-model="tempUnit" :units="tempUnits" />
         <UnitToggle v-model="heightUnit" :units="heightUnits" />
       </div>
     </div>
 
-    <div v-if="isLoading" class="loading">
-      <div class="loading-spinner"></div>
+    <div v-if="isLoading" class="flex flex-col items-center justify-center gap-4 py-16 text-base-content/60">
+      <span class="loading loading-spinner loading-lg text-primary"></span>
       <span>Loading weather data...</span>
     </div>
 
@@ -151,56 +151,3 @@ onMounted(() => {
     </template>
   </div>
 </template>
-
-<style scoped>
-.app {
-  min-height: 100vh;
-  background: #f5f7fa;
-}
-
-.location-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 16px;
-  background: white;
-  border-bottom: 1px solid #e8e8e8;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.location-name {
-  font-size: 13px;
-  color: #2c3e50;
-  font-weight: 500;
-}
-
-.unit-toggles {
-  display: flex;
-  gap: 8px;
-}
-
-.loading {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 60px 20px;
-  gap: 16px;
-  color: #7f8c8d;
-}
-
-.loading-spinner {
-  width: 40px;
-  height: 40px;
-  border: 3px solid #e8e8e8;
-  border-top: 3px solid #2980b9;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-</style>

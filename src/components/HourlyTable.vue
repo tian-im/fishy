@@ -1,36 +1,40 @@
 <template>
-  <div class="hourly-section">
-    <div class="section-header" @click="expanded = !expanded">
-      <h3>📊 Hourly Data</h3>
-      <span class="expand-icon">{{ expanded ? '▼' : '▶' }}</span>
-    </div>
-    <div v-if="expanded" class="table-wrapper">
-      <table class="hourly-table">
-        <thead>
-          <tr>
-            <th>Time</th>
-            <th>Temp</th>
-            <th>Wind</th>
-            <th>Gust</th>
-            <th>Dir</th>
-            <th>Wave</th>
-            <th>Swell</th>
-            <th>Pres</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(row, i) in tableData" :key="i">
-            <td>{{ row.time }}</td>
-            <td>{{ row.temp }}</td>
-            <td>{{ row.wind }}</td>
-            <td>{{ row.gust }}</td>
-            <td>{{ row.dir }}</td>
-            <td>{{ row.wave }}</td>
-            <td>{{ row.swell }}</td>
-            <td>{{ row.pres }}</td>
-          </tr>
-        </tbody>
-      </table>
+  <div class="card bg-base-100 shadow-sm">
+    <div class="card-body p-4">
+      <div class="cursor-pointer select-none" @click="expanded = !expanded">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-semibold text-base-content">📊 Hourly Data</h3>
+          <span class="text-xs text-base-content/60">{{ expanded ? '▼' : '▶' }}</span>
+        </div>
+      </div>
+      <div v-if="expanded" class="overflow-x-auto">
+        <table class="table table-xs">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Temp</th>
+              <th>Wind</th>
+              <th>Gust</th>
+              <th>Dir</th>
+              <th>Wave</th>
+              <th>Swell</th>
+              <th>Pres</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(row, i) in tableData" :key="i" class="hover">
+              <td>{{ row.time }}</td>
+              <td>{{ row.temp }}</td>
+              <td>{{ row.wind }}</td>
+              <td>{{ row.gust }}</td>
+              <td>{{ row.dir }}</td>
+              <td>{{ row.wave }}</td>
+              <td>{{ row.swell }}</td>
+              <td>{{ row.pres }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 </template>
@@ -86,64 +90,3 @@ const tableData = computed(() => {
   return rows
 })
 </script>
-
-<style scoped>
-.hourly-section {
-  background: white;
-  border-radius: 12px;
-  padding: 16px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-}
-
-.section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  cursor: pointer;
-  user-select: none;
-}
-
-.section-header h3 {
-  margin: 0;
-  font-size: 16px;
-  color: #2c3e50;
-}
-
-.expand-icon {
-  font-size: 12px;
-  color: #7f8c8d;
-}
-
-.table-wrapper {
-  margin-top: 12px;
-  overflow-x: auto;
-}
-
-.hourly-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12px;
-}
-
-.hourly-table th {
-  text-align: left;
-  padding: 8px 6px;
-  border-bottom: 2px solid #e8e8e8;
-  color: #7f8c8d;
-  font-weight: 600;
-  font-size: 10px;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.hourly-table td {
-  padding: 6px;
-  border-bottom: 1px solid #f5f5f5;
-  color: #34495e;
-  white-space: nowrap;
-}
-
-.hourly-table tr:hover {
-  background: #f8fafb;
-}
-</style>
