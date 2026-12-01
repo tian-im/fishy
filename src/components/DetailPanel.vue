@@ -56,6 +56,7 @@
       <WindWaveChart
         :times="weatherHourly?.time || []"
         :windSpeeds="weatherHourly?.windSpeed || []"
+        :windGusts="weatherHourly?.windGusts || []"
         :windDirections="weatherHourly?.windDirection || []"
         :waveHeights="marineHourly?.waveHeight || []"
         :waveDirections="marineHourly?.waveDirection || []"

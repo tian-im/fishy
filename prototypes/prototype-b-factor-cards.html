@@ -130,17 +130,17 @@
         </div>
         <div id="windChart" class="chart-tall mt-2"></div>
         <div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-400">
-          <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#22c55e"></span>风速 &lt;20</span>
-          <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#eab308"></span>风速 20–40</span>
-          <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#ef4444"></span>风速 ≥40</span>
-          <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#3b82f6"></span>浪高 / 浪向</span>
-          <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#6366f1"></span>涌浪周期</span>
-          <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#94a3b8"></span>气压</span>
+          <span><span class="mr-1 inline-block h-0.5 w-4 align-middle" style="background:#3b82f6"></span>风速</span>
+          <span><span class="mr-1 inline-block h-0.5 w-4 align-middle" style="background:#111827"></span>阵风</span>
+          <span><span class="mr-1 inline-block h-0.5 w-4 align-middle" style="background:#eab308"></span>气压</span>
+          <span><span class="mr-1 inline-block h-0.5 w-4 align-middle" style="background:#3b82f6"></span>浪高</span>
+          <span><span class="mr-1 inline-block h-0.5 w-4 align-middle" style="background:#6366f1"></span>涌浪周期</span>
+          <span><span class="mr-1 inline-block h-2 w-2 align-middle" style="background:#60a5fa"></span>风向 / 浪向箭头</span>
           <span class="text-amber-500">🌅 日出</span>
           <span class="text-orange-400">🌇 日落</span>
           <span class="text-slate-600">│ 现在</span>
         </div>
-        <p class="mt-1 text-[11px] text-slate-400">↑ 箭头指向来向；颜色按风速分级，颜色越深表示风速/浪高越大。</p>
+        <p class="mt-1 text-[11px] text-slate-400">↑ 箭头实心 + 描边，指向来向，颜色按风速分级；hover 实心加深但始终浅于描边。</p>
         <p class="mt-2 text-[11px] leading-snug text-slate-400">风浪作用在"水体扰动"而非浪高本身；气压为间接信号，降级置于底部参考。</p>
       </div>
     </div>
@@ -258,39 +258,27 @@ function tideOption(d, data, o) {
 }
 
 /* ============ 方向箭头 & 颜色 ============ */
-function windColor(v) { return v < 20 ? '#22c55e' : v < 40 ? '#eab308' : '#ef4444'; }
-function windShade(v) { return Math.min(1, 0.55 + v / 40 * 0.45); }
-function waveColor(v) { return '#3b82f6'; }
-function waveShade(v) { return Math.min(1, 0.5 + v / 2 * 0.5); }
+function windArrowStyle(v) { return v < 20 ? { fill: '#bbf7d0', hover: '#4ade80', outline: '#166534' } : v < 40 ? { fill: '#fef08a', hover: '#facc15', outline: '#854d0e' } : { fill: '#fecaca', hover: '#f87171', outline: '#991b1b' }; }
+function waveArrowStyle() { return { fill: '#bfdbfe', hover: '#60a5fa', outline: '#1e40af' }; }
 
-/* 方向箭头：锚定在柱顶，旋转指向来向，长度固定，颜色/深浅随量级 */
-function arrowSeries(xIdx, yIdx, name, rows, colorFn, shadeFn, step) {
+/* 方向箭头：真实箭头符号（实心 + 描边），旋转指向来向；hover 实心加深但仍浅于描边 */
+function arrowSeries(xIdx, yIdx, name, rows, styleFn, step) {
   const sampled = [];
-  for (let i = 0; i < rows.length; i += step) sampled.push(rows[i]);
+  for (let i = 0; i < rows.length; i += step) {
+    const row = rows[i];
+    if (row[1] != null && row[2] != null) sampled.push(row);
+  }
   return {
-    name, type: 'custom', xAxisIndex: xIdx, yAxisIndex: yIdx, silent: true, z: 20,
-    renderItem: (params, api) => {
-      const t = api.value(0), mag = api.value(1), dir = api.value(2);
-      const pt = api.coord([t, mag]);
-      if (!pt) return;
-      const x = pt[0], y = pt[1];
-      const len = 12;
-      const rad = dir * Math.PI / 180;
-      const dx = Math.sin(rad) * len, dy = -Math.cos(rad) * len;
-      const ax = x + dx, ay = y + dy;
-      const head = 5;
-      const bx = ax - (dx / len) * head, by = ay - (dy / len) * head;
-      const pxx = Math.cos(rad) * head * 0.55, pyy = Math.sin(rad) * head * 0.55;
-      const color = colorFn(mag), op = shadeFn(mag);
+    name, type: 'scatter', xAxisIndex: xIdx, yAxisIndex: yIdx, symbol: 'path://M0,-10 L5,-3 L2,-3 L2,10 L-2,10 L-2,-3 L-5,-3 Z', symbolSize: 22, tooltip: { show: false },
+    data: sampled.map(([t, mag, dir, raw]) => {
+      const style = styleFn(raw);
       return {
-        type: 'group',
-        children: [
-          { type: 'line', shape: { x1: x, y1: y, x2: ax, y2: ay }, style: { stroke: color, lineWidth: 2, opacity: op } },
-          { type: 'polygon', shape: { points: [[ax, ay], [bx + pxx, by + pyy], [bx - pxx, by - pyy]] }, style: { fill: color, opacity: op } },
-        ],
+        value: [t, mag],
+        symbolRotate: dir,
+        itemStyle: { color: style.fill, borderColor: style.outline, borderWidth: 1.5 },
+        emphasis: { itemStyle: { color: style.hover } },
       };
-    },
-    data: sampled,
+    }),
   };
 }
 
@@ -304,36 +292,30 @@ function windOption(d, data, o) {
     axisLabel: { formatter: HHmm, hideOverlap: true, show: showLabel }, axisLine: { lineStyle: { color: '#cbd5e1' } }, axisTick: { show: false },
   });
   const mk = (withLabel) => ({ symbol: 'none', silent: true, data: mlData(sunriseTs, sunsetTs, nowTs, withLabel) });
-  const windRows = data.wind.map((v, i) => [data.ts[i], +v.toFixed(1), data.wdir[i]]);
-  const waveRows = data.wave.map((v, i) => [data.ts[i], +v.toFixed(2), data.wdir2[i]]);
-  const windRangeData = (lo, hi) => data.wind.map((v, i) => {
-    if (v == null) return [data.ts[i], null]
-    return [data.ts[i], (v >= lo && v < hi) ? +v.toFixed(1) : null]
-  })
+  const windRows = data.wind.map((v, i) => [data.ts[i], +v.toFixed(1), data.wdir[i], v]);
+  const waveRows = data.wave.map((v, i) => [data.ts[i], +v.toFixed(2), data.wdir2[i], v]);
   return {
     tooltip: { trigger: 'axis', axisPointer: { type: 'cross', link: [{ xAxisIndex: 'all' }], label: { fontSize: 9 } }, formatter: tipFmt },
     grid: [
-      { left: 42, right: 30, top: '3%', height: '20%' },
-      { left: 42, right: 30, top: '29%', height: '20%' },
-      { left: 42, right: 30, top: '55%', height: '17%' },
-      { left: 42, right: 30, top: '78%', height: '17%' },
+      { left: 42, right: 46, top: '3%', height: '26%' },
+      { left: 42, right: 46, top: '35%', height: '26%' },
+      { left: 42, right: 46, top: '67%', height: '21%' },
     ],
-    xAxis: [timeAxis(0, false), timeAxis(1, false), timeAxis(2, false), timeAxis(3, true)],
+    xAxis: [timeAxis(0, false), timeAxis(1, false), timeAxis(2, true)],
     yAxis: [
       { gridIndex: 0, type: 'value', name: '风速 km/h', min: 0, max: 28, nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { lineStyle: { color: '#eef2f7' } } },
+      { gridIndex: 0, type: 'value', name: '气压 hPa', min: pmin, max: pmax, position: 'right', nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { show: false } },
       { gridIndex: 1, type: 'value', name: '浪高 m', min: 0, max: 2, nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { lineStyle: { color: '#eef2f7' } } },
       { gridIndex: 2, type: 'value', name: '周期 s', min: 0, max: 14, nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { lineStyle: { color: '#eef2f7' } } },
-      { gridIndex: 3, type: 'value', name: '气压 hPa', min: pmin, max: pmax, nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { lineStyle: { color: '#eef2f7' } } },
     ],
     series: [
-      { name: '风速', type: 'line', xAxisIndex: 0, yAxisIndex: 0, smooth: true, showSymbol: false, connectNulls: false, lineStyle: { color: '#22c55e', width: 2 }, data: windRangeData(-Infinity, 20), markLine: mk(true) },
-      { name: '风速', type: 'line', xAxisIndex: 0, yAxisIndex: 0, smooth: true, showSymbol: false, connectNulls: false, lineStyle: { color: '#eab308', width: 2 }, data: windRangeData(20, 40) },
-      { name: '风速', type: 'line', xAxisIndex: 0, yAxisIndex: 0, smooth: true, showSymbol: false, connectNulls: false, lineStyle: { color: '#ef4444', width: 2 }, data: windRangeData(40, Infinity) },
-      arrowSeries(0, 0, '风向', windRows, windColor, windShade, 4),
-      { name: '浪高', type: 'line', xAxisIndex: 1, yAxisIndex: 1, smooth: true, showSymbol: false, lineStyle: { color: '#3b82f6', width: 2 }, areaStyle: { color: 'rgba(59,130,246,.10)' }, data: data.wave.map((v, i) => [data.ts[i], v == null ? null : +v.toFixed(2)]), markLine: mk(false) },
-      arrowSeries(1, 1, '浪向', waveRows, waveColor, waveShade, 4),
-      { name: '涌浪周期 Period', type: 'line', xAxisIndex: 2, yAxisIndex: 2, smooth: true, showSymbol: false, lineStyle: { color: '#6366f1', width: 1.5 }, areaStyle: { color: 'rgba(99,102,241,.10)' }, data: data.period.map((v, i) => [data.ts[i], +v.toFixed(1)]), markLine: mk(false) },
-      { name: '气压 Pressure', type: 'line', xAxisIndex: 3, yAxisIndex: 3, smooth: true, showSymbol: false, lineStyle: { color: '#94a3b8', width: 1.5 }, areaStyle: { color: 'rgba(148,163,184,.12)' }, data: data.pres.map((v, i) => [data.ts[i], +v.toFixed(1)]), markLine: mk(false) },
+      { name: '风速', type: 'line', xAxisIndex: 0, yAxisIndex: 0, smooth: true, showSymbol: false, lineStyle: { color: '#3b82f6', width: 2 }, data: data.wind.map((v, i) => [data.ts[i], +v.toFixed(1)]), markLine: mk(true) },
+      { name: '阵风', type: 'line', xAxisIndex: 0, yAxisIndex: 0, smooth: true, showSymbol: false, lineStyle: { color: '#111827', width: 1.2, type: 'dashed' }, data: data.gust.map((v, i) => [data.ts[i], +v.toFixed(1)]) },
+      { name: '气压', type: 'line', xAxisIndex: 0, yAxisIndex: 1, smooth: true, showSymbol: false, lineStyle: { color: '#eab308', width: 1.5 }, data: data.pres.map((v, i) => [data.ts[i], +v.toFixed(1)]) },
+      arrowSeries(0, 0, '风向', windRows, windArrowStyle, 4),
+      { name: '浪高', type: 'line', xAxisIndex: 1, yAxisIndex: 2, smooth: true, showSymbol: false, lineStyle: { color: '#3b82f6', width: 2 }, areaStyle: { color: 'rgba(59,130,246,.10)' }, data: data.wave.map((v, i) => [data.ts[i], +v.toFixed(2)]), markLine: mk(false) },
+      arrowSeries(1, 2, '浪向', waveRows, waveArrowStyle, 4),
+      { name: '涌浪周期 Period', type: 'line', xAxisIndex: 2, yAxisIndex: 3, smooth: true, showSymbol: false, lineStyle: { color: '#6366f1', width: 1.5 }, areaStyle: { color: 'rgba(99,102,241,.10)' }, data: data.period.map((v, i) => [data.ts[i], +v.toFixed(1)]), markLine: mk(false) },
     ],
   };
 }

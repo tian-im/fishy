@@ -7,23 +7,23 @@
         <span class="text-[10px] uppercase tracking-wide text-base-content/40">Wind &amp; Waves</span>
         <span class="ml-auto badge badge-ghost badge-sm">气压并入</span>
       </div>
-      <div class="h-[480px]">
+      <div class="h-[440px]">
         <v-chart :option="chartOption" autoresize />
       </div>
 
       <div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-base-content/60">
-        <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#22c55e"></span>风速 &lt;20</span>
-        <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#eab308"></span>风速 20–40</span>
-        <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#ef4444"></span>风速 ≥40</span>
-        <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#3b82f6"></span>浪高 / 浪向</span>
-        <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#6366f1"></span>涌浪周期</span>
-        <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#94a3b8"></span>气压</span>
+        <span><span class="mr-1 inline-block h-0.5 w-4 align-middle" style="background:#3b82f6"></span>风速</span>
+        <span><span class="mr-1 inline-block h-0.5 w-4 align-middle" style="background:#111827"></span>阵风</span>
+        <span><span class="mr-1 inline-block h-0.5 w-4 align-middle" style="background:#eab308"></span>气压</span>
+        <span><span class="mr-1 inline-block h-0.5 w-4 align-middle" style="background:#3b82f6"></span>浪高</span>
+        <span><span class="mr-1 inline-block h-0.5 w-4 align-middle" style="background:#6366f1"></span>涌浪周期</span>
+        <span><span class="mr-1 inline-block h-2 w-2 align-middle" style="background:#60a5fa"></span>风向 / 浪向箭头</span>
         <span class="text-amber-500">🌅 日出</span>
         <span class="text-orange-400">🌇 日落</span>
         <span v-if="now" class="text-base-content/70">│ 现在</span>
       </div>
       <p class="mt-2 text-xs leading-snug text-base-content/50">
-        ↑ 箭头指向来向，颜色按风速分级、深浅随量级；风浪作用在“水体扰动”而非浪高本身。
+        ↑ 箭头实心 + 描边，指向来向，颜色按风速分级；hover 时实心加深但始终浅于描边。风浪作用在“水体扰动”而非浪高本身。
       </p>
     </div>
   </div>
@@ -34,17 +34,18 @@ import { computed } from 'vue'
 import VChart from 'vue-echarts'
 import { use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
-import { BarChart, LineChart, CustomChart } from 'echarts/charts'
+import { LineChart, ScatterChart } from 'echarts/charts'
 import { GridComponent, TooltipComponent, MarkLineComponent } from 'echarts/components'
 import { convertWindSpeed, convertHeight } from '../../utils/format.js'
 import { useUnits } from '../../composables/useUnits.js'
-import { windColor, windShade, waveColor, waveShade } from '../../utils/chartColors.js'
+import { windArrowStyle, waveArrowStyle } from '../../utils/chartColors.js'
 
-use([CanvasRenderer, BarChart, LineChart, CustomChart, GridComponent, TooltipComponent, MarkLineComponent])
+use([CanvasRenderer, LineChart, ScatterChart, GridComponent, TooltipComponent, MarkLineComponent])
 
 const props = defineProps({
   times: { type: Array, default: () => [] },
   windSpeeds: { type: Array, default: () => [] },
+  windGusts: { type: Array, default: () => [] },
   windDirections: { type: Array, default: () => [] },
   waveHeights: { type: Array, default: () => [] },
   waveDirections: { type: Array, default: () => [] },
@@ -66,50 +67,32 @@ function fmtHM(ms) {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
 
-// Direction arrows anchored at each bar top, rotated to point toward the
-// source, colored/shaded by magnitude. Rows are [ts, mag, dir, raw].
-function arrowSeries(xIdx, yIdx, name, rows, colorFn, shadeFn, step) {
+// Direction arrows: a real arrow symbol (solid fill + outline), centered on
+// the line point and rotated toward the source. On hover the fill deepens but
+// stays lighter than the outline. Rows are [ts, mag, dir, raw].
+function arrowSeries(xIdx, yIdx, name, rows, styleFn, step) {
   const sampled = []
-  for (let i = 0; i < rows.length; i += step) sampled.push(rows[i])
+  for (let i = 0; i < rows.length; i += step) {
+    const row = rows[i]
+    if (row[1] != null && row[2] != null) sampled.push(row)
+  }
   return {
     name,
-    type: 'custom',
+    type: 'scatter',
     xAxisIndex: xIdx,
     yAxisIndex: yIdx,
-    silent: true,
-    z: 20,
-    renderItem: (params, api) => {
-      const t = api.value(0)
-      const mag = api.value(1)
-      const dir = api.value(2)
-      const raw = api.value(3)
-      if (t == null || mag == null || dir == null) return null
-      const pt = api.coord([t, mag])
-      if (!pt) return null
-      const x = pt[0]
-      const y = pt[1]
-      const len = 12
-      const rad = (dir * Math.PI) / 180
-      const dx = Math.sin(rad) * len
-      const dy = -Math.cos(rad) * len
-      const ax = x + dx
-      const ay = y + dy
-      const head = 5
-      const bx = ax - (dx / len) * head
-      const by = ay - (dy / len) * head
-      const pxx = Math.cos(rad) * head * 0.55
-      const pyy = Math.sin(rad) * head * 0.55
-      const color = colorFn(raw)
-      const op = shadeFn(raw)
+    symbol: 'path://M0,-10 L5,-3 L2,-3 L2,10 L-2,10 L-2,-3 L-5,-3 Z',
+    symbolSize: 22,
+    tooltip: { show: false },
+    data: sampled.map(([t, mag, dir, raw]) => {
+      const style = styleFn(raw)
       return {
-        type: 'group',
-        children: [
-          { type: 'line', shape: { x1: x, y1: y, x2: ax, y2: ay }, style: { stroke: color, lineWidth: 2, opacity: op } },
-          { type: 'polygon', shape: { points: [[ax, ay], [bx + pxx, by + pyy], [bx - pxx, by - pyy]] }, style: { fill: color, opacity: op } }
-        ]
+        value: [t, mag],
+        symbolRotate: dir,
+        itemStyle: { color: style.fill, borderColor: style.outline, borderWidth: 1.5 },
+        emphasis: { itemStyle: { color: style.hover } }
       }
-    },
-    data: sampled
+    })
   }
 }
 
@@ -119,20 +102,17 @@ const chartOption = computed(() => {
   const heightUnitLabel = heightUnit.value === 'm' ? 'm' : 'ft'
 
   const convertedWind = props.windSpeeds.map(w => convertWindSpeed(w, windUnit.value))
+  const convertedGust = props.windGusts.map(g => convertWindSpeed(g, windUnit.value))
   const convertedWave = props.waveHeights.map(h => convertHeight(h, heightUnit.value))
 
   const windRows = props.windSpeeds.map((w, i) => [ts[i], +convertedWind[i].toFixed(1), props.windDirections[i], w])
   const waveRows = props.waveHeights.map((h, i) => [ts[i], +convertedWave[i].toFixed(2), props.waveDirections[i], h])
-  const windRangeData = (lo, hi) => props.windSpeeds.map((w, i) => {
-    if (w == null) return [ts[i], null]
-    return [ts[i], (w >= lo && w < hi) ? +convertedWind[i].toFixed(1) : null]
-  })
 
   const validPres = props.pressures.filter(p => p != null)
   const pmin = validPres.length ? Math.floor(Math.min(...validPres)) - 2 : 1000
   const pmax = validPres.length ? Math.ceil(Math.max(...validPres)) + 2 : 1030
 
-  const maxWind = Math.max(...convertedWind.filter(v => v != null), 1) * 1.3
+  const maxWind = Math.max(...convertedWind.filter(v => v != null), ...convertedGust.filter(v => v != null), 1) * 1.3
   const maxWave = Math.max(...convertedWave.filter(v => v != null), 0.5) * 1.4
 
   const sunriseMs = toMs(props.sunrise)
@@ -180,49 +160,25 @@ const chartOption = computed(() => {
       }
     },
     grid: [
-      { left: 46, right: 20, top: '3%', height: '20%' },
-      { left: 46, right: 20, top: '29%', height: '20%' },
-      { left: 46, right: 20, top: '55%', height: '17%' },
-      { left: 46, right: 20, top: '78%', height: '17%' }
+      { left: 46, right: 46, top: '3%', height: '26%' },
+      { left: 46, right: 46, top: '35%', height: '26%' },
+      { left: 46, right: 46, top: '67%', height: '21%' }
     ],
-    xAxis: [timeAxis(0, false), timeAxis(1, false), timeAxis(2, false), timeAxis(3, true)],
+    xAxis: [timeAxis(0, false), timeAxis(1, false), timeAxis(2, true)],
     yAxis: [
       { gridIndex: 0, type: 'value', name: `风速 ${windUnitLabel}`, min: 0, max: Math.ceil(maxWind), nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { lineStyle: { color: '#eef2f7' } } },
+      { gridIndex: 0, type: 'value', name: '气压 hPa', min: pmin, max: pmax, position: 'right', nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { show: false } },
       { gridIndex: 1, type: 'value', name: `浪高 ${heightUnitLabel}`, min: 0, max: Math.ceil(maxWave * 10) / 10, nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { lineStyle: { color: '#eef2f7' } } },
-      { gridIndex: 2, type: 'value', name: '周期 s', min: 0, nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { lineStyle: { color: '#eef2f7' } } },
-      { gridIndex: 3, type: 'value', name: '气压 hPa', min: pmin, max: pmax, nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { lineStyle: { color: '#eef2f7' } } }
+      { gridIndex: 2, type: 'value', name: '周期 s', min: 0, nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { lineStyle: { color: '#eef2f7' } } }
     ],
     series: [
-      { name: '风速', type: 'line', xAxisIndex: 0, yAxisIndex: 0, smooth: true, showSymbol: false, connectNulls: false, lineStyle: { color: '#22c55e', width: 2 }, data: windRangeData(-Infinity, 20), markLine: buildMarkline(true) },
-      { name: '风速', type: 'line', xAxisIndex: 0, yAxisIndex: 0, smooth: true, showSymbol: false, connectNulls: false, lineStyle: { color: '#eab308', width: 2 }, data: windRangeData(20, 40) },
-      { name: '风速', type: 'line', xAxisIndex: 0, yAxisIndex: 0, smooth: true, showSymbol: false, connectNulls: false, lineStyle: { color: '#ef4444', width: 2 }, data: windRangeData(40, Infinity) },
-      arrowSeries(0, 0, '风向', windRows, windColor, windShade, 2),
-      { name: '浪高', type: 'line', xAxisIndex: 1, yAxisIndex: 1, smooth: true, showSymbol: false, lineStyle: { color: '#3b82f6', width: 2 }, areaStyle: { color: 'rgba(59,130,246,.10)' }, data: props.waveHeights.map((h, i) => [ts[i], h == null ? null : +convertedWave[i].toFixed(2)]), markLine: buildMarkline(false) },
-      arrowSeries(1, 1, '浪向', waveRows, waveColor, waveShade, 2),
-      {
-        name: '涌浪周期 Period',
-        type: 'line',
-        xAxisIndex: 2,
-        yAxisIndex: 2,
-        smooth: true,
-        showSymbol: false,
-        data: props.swellPeriods.map((v, i) => [ts[i], v == null ? null : +v.toFixed(1)]),
-        lineStyle: { color: '#6366f1', width: 1.5 },
-        areaStyle: { color: 'rgba(99,102,241,.10)' },
-        markLine: buildMarkline(false)
-      },
-      {
-        name: '气压 Pressure',
-        type: 'line',
-        xAxisIndex: 3,
-        yAxisIndex: 3,
-        smooth: true,
-        showSymbol: false,
-        data: props.pressures.map((v, i) => [ts[i], v == null ? null : +v.toFixed(1)]),
-        lineStyle: { color: '#94a3b8', width: 1.5 },
-        areaStyle: { color: 'rgba(148,163,184,.12)' },
-        markLine: buildMarkline(false)
-      }
+      { name: '风速', type: 'line', xAxisIndex: 0, yAxisIndex: 0, smooth: true, showSymbol: false, lineStyle: { color: '#3b82f6', width: 2 }, data: props.windSpeeds.map((w, i) => [ts[i], w == null ? null : +convertedWind[i].toFixed(1)]), markLine: buildMarkline(true) },
+      { name: '阵风', type: 'line', xAxisIndex: 0, yAxisIndex: 0, smooth: true, showSymbol: false, lineStyle: { color: '#111827', width: 1.2, type: 'dashed' }, data: props.windGusts.map((g, i) => [ts[i], g == null ? null : +convertedGust[i].toFixed(1)]) },
+      { name: '气压', type: 'line', xAxisIndex: 0, yAxisIndex: 1, smooth: true, showSymbol: false, lineStyle: { color: '#eab308', width: 1.5 }, data: props.pressures.map((p, i) => [ts[i], p == null ? null : +p.toFixed(1)]) },
+      arrowSeries(0, 0, '风向', windRows, windArrowStyle, 2),
+      { name: '浪高', type: 'line', xAxisIndex: 1, yAxisIndex: 2, smooth: true, showSymbol: false, lineStyle: { color: '#3b82f6', width: 2 }, areaStyle: { color: 'rgba(59,130,246,.10)' }, data: props.waveHeights.map((h, i) => [ts[i], h == null ? null : +convertedWave[i].toFixed(2)]), markLine: buildMarkline(false) },
+      arrowSeries(1, 2, '浪向', waveRows, waveArrowStyle, 2),
+      { name: '涌浪周期', type: 'line', xAxisIndex: 2, yAxisIndex: 3, smooth: true, showSymbol: false, lineStyle: { color: '#6366f1', width: 1.5 }, areaStyle: { color: 'rgba(99,102,241,.10)' }, data: props.swellPeriods.map((v, i) => [ts[i], v == null ? null : +v.toFixed(1)]), markLine: buildMarkline(false) }
     ]
   }
 })
