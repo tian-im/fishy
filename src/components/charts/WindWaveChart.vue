@@ -82,7 +82,7 @@ function arrowSeries(xIdx, yIdx, name, rows, styleFn, step) {
     xAxisIndex: xIdx,
     yAxisIndex: yIdx,
     symbol: 'path://M0,-10 L5,-3 L2,-3 L2,10 L-2,10 L-2,-3 L-5,-3 Z',
-    symbolSize: 22,
+    symbolSize: 14,
     z: 20,
     tooltip: { show: false },
     data: sampled.map(([t, mag, dir, raw]) => {
@@ -173,12 +173,12 @@ const chartOption = computed(() => {
       { gridIndex: 2, type: 'value', name: '周期 s', min: 0, nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { lineStyle: { color: '#eef2f7' } } }
     ],
     series: [
-      { name: '风速', type: 'line', xAxisIndex: 0, yAxisIndex: 0, smooth: true, showSymbol: false, itemStyle: { color: '#3b82f6' }, lineStyle: { color: '#3b82f6', width: 2 }, data: props.windSpeeds.map((w, i) => [ts[i], w == null ? null : +convertedWind[i].toFixed(1)]), markLine: buildMarkline(true) },
+      { name: '风速', type: 'line', xAxisIndex: 0, yAxisIndex: 0, smooth: true, showSymbol: false, symbol: 'path://M0,-10 L5,-3 L2,-3 L2,10 L-2,10 L-2,-3 L-5,-3 Z', symbolSize: 12, itemStyle: { color: '#3b82f6' }, lineStyle: { color: '#3b82f6', width: 2 }, data: props.windSpeeds.map((w, i) => [ts[i], w == null ? null : +convertedWind[i].toFixed(1)]), markLine: buildMarkline(true) },
       { name: '阵风', type: 'line', xAxisIndex: 0, yAxisIndex: 0, smooth: true, showSymbol: false, itemStyle: { color: '#111827' }, lineStyle: { color: '#111827', width: 1.2, type: 'dashed' }, data: props.windGusts.map((g, i) => [ts[i], g == null ? null : +convertedGust[i].toFixed(1)]) },
       { name: '气压', type: 'line', xAxisIndex: 0, yAxisIndex: 1, smooth: true, showSymbol: false, itemStyle: { color: '#eab308' }, lineStyle: { color: '#eab308', width: 1.5 }, data: props.pressures.map((p, i) => [ts[i], p == null ? null : +p.toFixed(1)]) },
-      arrowSeries(0, 0, '风向', windRows, windArrowStyle, 2),
-      { name: '浪高', type: 'line', xAxisIndex: 1, yAxisIndex: 2, smooth: true, showSymbol: false, itemStyle: { color: '#3b82f6' }, lineStyle: { color: '#3b82f6', width: 2 }, areaStyle: { color: 'rgba(59,130,246,.10)' }, data: props.waveHeights.map((h, i) => [ts[i], h == null ? null : +convertedWave[i].toFixed(2)]), markLine: buildMarkline(false) },
-      arrowSeries(1, 2, '浪向', waveRows, waveArrowStyle, 2),
+      arrowSeries(0, 0, '风向', windRows, windArrowStyle, 1),
+      { name: '浪高', type: 'line', xAxisIndex: 1, yAxisIndex: 2, smooth: true, showSymbol: false, symbol: 'path://M0,-10 L5,-3 L2,-3 L2,10 L-2,10 L-2,-3 L-5,-3 Z', symbolSize: 12, itemStyle: { color: '#3b82f6' }, lineStyle: { color: '#3b82f6', width: 2 }, areaStyle: { color: 'rgba(59,130,246,.10)' }, data: props.waveHeights.map((h, i) => [ts[i], h == null ? null : +convertedWave[i].toFixed(2)]), markLine: buildMarkline(false) },
+      arrowSeries(1, 2, '浪向', waveRows, waveArrowStyle, 1),
       { name: '涌浪周期', type: 'line', xAxisIndex: 2, yAxisIndex: 3, smooth: true, showSymbol: false, itemStyle: { color: '#6366f1' }, lineStyle: { color: '#6366f1', width: 1.5 }, areaStyle: { color: 'rgba(99,102,241,.10)' }, data: props.swellPeriods.map((v, i) => [ts[i], v == null ? null : +v.toFixed(1)]), markLine: buildMarkline(false) }
     ]
   }
