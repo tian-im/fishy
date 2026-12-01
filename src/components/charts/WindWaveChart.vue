@@ -16,7 +16,7 @@
         <span><span class="mr-1 inline-block h-0.5 w-4 align-middle" style="background:#111827"></span>阵风</span>
         <span><span class="mr-1 inline-block h-0.5 w-4 align-middle" style="background:#eab308"></span>气压</span>
         <span><span class="mr-1 inline-block h-0.5 w-4 align-middle" style="background:#3b82f6"></span>浪高</span>
-        <span><span class="mr-1 inline-block h-0.5 w-4 align-middle" style="background:#6366f1"></span>涌浪周期</span>
+        <span><span class="mr-1 inline-block h-0.5 w-4 align-middle" style="background:#111827"></span>浪周期</span>
         <span><span class="mr-1 inline-block h-2 w-2 align-middle" style="background:#60a5fa"></span>风向 / 浪向箭头</span>
         <span class="text-amber-500">🌅 日出</span>
         <span class="text-orange-400">🌇 日落</span>
@@ -161,16 +161,15 @@ const chartOption = computed(() => {
       }
     },
     grid: [
-      { left: 46, right: 46, top: '3%', height: '26%' },
-      { left: 46, right: 46, top: '35%', height: '26%' },
-      { left: 46, right: 46, top: '67%', height: '21%' }
+      { left: 46, right: 46, top: '3%', height: '42%' },
+      { left: 46, right: 46, top: '50%', height: '42%' }
     ],
-    xAxis: [timeAxis(0, false), timeAxis(1, false), timeAxis(2, true)],
+    xAxis: [timeAxis(0, false), timeAxis(1, true)],
     yAxis: [
       { gridIndex: 0, type: 'value', name: `风速 ${windUnitLabel}`, min: 0, max: Math.ceil(maxWind), nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { lineStyle: { color: '#eef2f7' } } },
       { gridIndex: 0, type: 'value', name: '气压 hPa', min: pmin, max: pmax, position: 'right', nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { show: false } },
       { gridIndex: 1, type: 'value', name: `浪高 ${heightUnitLabel}`, min: 0, max: Math.ceil(maxWave * 10) / 10, nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { lineStyle: { color: '#eef2f7' } } },
-      { gridIndex: 2, type: 'value', name: '周期 s', min: 0, nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { lineStyle: { color: '#eef2f7' } } }
+      { gridIndex: 1, type: 'value', name: '周期 s', min: 0, position: 'right', nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { show: false } }
     ],
     series: [
       { name: '风速', type: 'line', xAxisIndex: 0, yAxisIndex: 0, smooth: true, showSymbol: false, symbol: 'path://M0,-10 L5,-3 L2,-3 L2,10 L-2,10 L-2,-3 L-5,-3 Z', symbolSize: 12, itemStyle: { color: '#3b82f6' }, lineStyle: { color: '#3b82f6', width: 2 }, data: props.windSpeeds.map((w, i) => [ts[i], w == null ? null : +convertedWind[i].toFixed(1)]), markLine: buildMarkline(true) },
@@ -179,7 +178,7 @@ const chartOption = computed(() => {
       arrowSeries(0, 0, '风向', windRows, windArrowStyle, 1),
       { name: '浪高', type: 'line', xAxisIndex: 1, yAxisIndex: 2, smooth: true, showSymbol: false, symbol: 'path://M0,-10 L5,-3 L2,-3 L2,10 L-2,10 L-2,-3 L-5,-3 Z', symbolSize: 12, itemStyle: { color: '#3b82f6' }, lineStyle: { color: '#3b82f6', width: 2 }, areaStyle: { color: 'rgba(59,130,246,.10)' }, data: props.waveHeights.map((h, i) => [ts[i], h == null ? null : +convertedWave[i].toFixed(2)]), markLine: buildMarkline(false) },
       arrowSeries(1, 2, '浪向', waveRows, waveArrowStyle, 1),
-      { name: '涌浪周期', type: 'line', xAxisIndex: 2, yAxisIndex: 3, smooth: true, showSymbol: false, itemStyle: { color: '#6366f1' }, lineStyle: { color: '#6366f1', width: 1.5 }, areaStyle: { color: 'rgba(99,102,241,.10)' }, data: props.swellPeriods.map((v, i) => [ts[i], v == null ? null : +v.toFixed(1)]), markLine: buildMarkline(false) }
+      { name: '浪周期', type: 'line', xAxisIndex: 1, yAxisIndex: 3, smooth: true, showSymbol: true, symbol: 'circle', symbolSize: 5, itemStyle: { color: '#111827' }, lineStyle: { color: '#111827', width: 1.5 }, data: props.swellPeriods.map((v, i) => [ts[i], v == null ? null : +v.toFixed(1)]) }
     ]
   }
 })
