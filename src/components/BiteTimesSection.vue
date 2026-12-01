@@ -32,9 +32,10 @@
         </div>
       </div>
 
-      <div class="flex justify-center gap-3 border-t border-base-200 pt-3">
+      <div class="flex flex-wrap justify-center gap-3 border-t border-base-200 pt-3">
         <span class="text-xs text-base-content/60">🌅 {{ sunriseText }}</span>
         <span class="text-xs text-base-content/60">🌇 {{ sunsetText }}</span>
+        <span class="text-xs text-base-content/60">🌡 水温 {{ formattedSeaTemp }} {{ tempTrendLabel }}</span>
       </div>
       <p class="mt-2 text-xs leading-snug text-base-content/50">弱光下鱼类视觉优势与隐蔽性平衡，晨昏捕食成功率最高——最基础、最稳定的因子。</p>
     </div>
@@ -43,7 +44,8 @@
 
 <script setup>
 import { computed } from 'vue'
-import { formatTime12 } from '../utils/format.js'
+import { formatTime12, convertTemperature } from '../utils/format.js'
+import { useUnits } from '../composables/useUnits.js'
 
 const props = defineProps({
   majors: { type: Array, default: () => [] },
@@ -54,8 +56,12 @@ const props = defineProps({
   moonIllumination: { type: Number, default: 0 },
   // SunCalc returns Date objects, unlike the weather API's ISO strings.
   sunrise: [String, Date],
-  sunset: [String, Date]
+  sunset: [String, Date],
+  seaTemp: { type: Number, default: null },
+  seaTempTrend: { type: String, default: 'stable' }
 })
+
+const { tempUnit } = useUnits()
 
 const sunriseText = computed(() => {
   if (!props.sunrise) return '—'
@@ -65,5 +71,18 @@ const sunriseText = computed(() => {
 const sunsetText = computed(() => {
   if (!props.sunset) return '—'
   return formatTime12(props.sunset)
+})
+
+const formattedSeaTemp = computed(() => {
+  if (props.seaTemp === null || props.seaTemp === undefined) return '—'
+  const converted = convertTemperature(props.seaTemp, tempUnit.value)
+  const unit = tempUnit.value === 'c' ? '°C' : '°F'
+  return `${Math.round(converted)}${unit}`
+})
+
+const tempTrendLabel = computed(() => {
+  if (props.seaTempTrend === 'falling') return '微降 ↓'
+  if (props.seaTempTrend === 'rising') return '微升 ↑'
+  return '稳定 →'
 })
 </script>

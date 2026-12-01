@@ -17,10 +17,9 @@
       <details class="overflow-hidden rounded-box border border-base-300 bg-base-100 text-sm">
         <summary class="cursor-pointer select-none px-4 py-2.5 font-medium text-base-content">🧭 信息按科学重要性排序 · 排序依据</summary>
         <ol class="space-y-1.5 border-t border-base-200 px-4 py-2.5 text-xs text-base-content/70">
-          <li><b class="text-amber-600">① 光照与昼夜节律</b> <span class="text-base-content/40">Light &amp; rhythm</span> — 晨昏窗口最基础、最稳定</li>
+          <li><b class="text-amber-600">① 光照与昼夜节律（含水温）</b> <span class="text-base-content/40">Light &amp; rhythm · Water temp</span> — 晨昏窗口最基础、最稳定；水温决定代谢上限</li>
           <li><b class="text-sky-600">② 潮汐与水流</b> <span class="text-base-content/40">Tide &amp; current</span> — 近海/河口关键，搬运饵料（含涌浪）</li>
-          <li><b class="text-cyan-600">③ 水温</b> <span class="text-base-content/40">Water temp</span> — 决定代谢与活跃上限</li>
-          <li><b class="text-teal-600">④ 风与浪</b> <span class="text-base-content/40">Wind &amp; waves</span> — 通过水体扰动起作用（气压并入，作为间接信号）</li>
+          <li><b class="text-teal-600">③ 风与浪</b> <span class="text-base-content/40">Wind &amp; waves</span> — 通过水体扰动起作用（气压并入，作为间接信号）</li>
         </ol>
       </details>
 
@@ -33,6 +32,8 @@
         :moonIllumination="biteTimes.moonIllumination"
         :sunrise="biteTimes.sunrise"
         :sunset="biteTimes.sunset"
+        :seaTemp="marineSummary?.seaTemp"
+        :seaTempTrend="seaTempTrend"
       />
 
       <TideChart
@@ -48,11 +49,6 @@
         :currentDirection="avgCurrentDirection"
       />
 
-      <WaterTempSection
-        :seaTemp="marineSummary?.seaTemp"
-        :seaTempTrend="seaTempTrend"
-      />
-
       <WindWaveChart
         :times="weatherHourly?.time || []"
         :windSpeeds="weatherHourly?.windSpeed || []"
@@ -66,11 +62,6 @@
         :sunset="dayWeather?.sunset"
         :now="now"
       />
-
-      <HourlyTable
-        :weatherHourly="weatherHourly"
-        :marineHourly="marineHourly"
-      />
     </div>
   </div>
 </template>
@@ -80,9 +71,7 @@ import { computed } from 'vue'
 import TideChart from './charts/TideChart.vue'
 import WindWaveChart from './charts/WindWaveChart.vue'
 import VerdictSection from './VerdictSection.vue'
-import WaterTempSection from './WaterTempSection.vue'
 import BiteTimesSection from './BiteTimesSection.vue'
-import HourlyTable from './HourlyTable.vue'
 import { getWmoInfo, getWmoZh } from '../utils/wmoCodes.js'
 
 const props = defineProps({

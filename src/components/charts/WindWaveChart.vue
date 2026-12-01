@@ -2,7 +2,7 @@
   <div class="card bg-base-100 shadow-sm">
     <div class="card-body p-4">
       <div class="flex items-center gap-2.5">
-        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white" style="background:#14b8a6">4</span>
+        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white" style="background:#14b8a6">3</span>
         <h3 class="text-base font-semibold text-base-content">风与浪</h3>
         <span class="text-[10px] uppercase tracking-wide text-base-content/40">Wind &amp; Waves</span>
         <span class="ml-auto badge badge-ghost badge-sm">气压并入</span>
