@@ -8,7 +8,7 @@
         <span class="ml-auto badge badge-ghost badge-sm">气压并入</span>
       </div>
       <div class="h-[440px]">
-        <v-chart :option="chartOption" autoresize />
+        <v-chart :option="chartOption" autoresize group="fishy" />
       </div>
 
       <div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-base-content/60">
@@ -35,12 +35,12 @@ import VChart from 'vue-echarts'
 import { use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import { LineChart, ScatterChart } from 'echarts/charts'
-import { GridComponent, TooltipComponent, MarkLineComponent } from 'echarts/components'
+import { GridComponent, TooltipComponent, AxisPointerComponent, MarkLineComponent } from 'echarts/components'
 import { convertWindSpeed, convertHeight } from '../../utils/format.js'
 import { useUnits } from '../../composables/useUnits.js'
 import { windArrowStyle, waveArrowStyle } from '../../utils/chartColors.js'
 
-use([CanvasRenderer, LineChart, ScatterChart, GridComponent, TooltipComponent, MarkLineComponent])
+use([CanvasRenderer, LineChart, ScatterChart, GridComponent, TooltipComponent, AxisPointerComponent, MarkLineComponent])
 
 const props = defineProps({
   times: { type: Array, default: () => [] },
@@ -144,9 +144,10 @@ const chartOption = computed(() => {
   })
 
   return {
+    axisPointer: { link: [{ xAxisIndex: 'all' }] },
     tooltip: {
       trigger: 'axis',
-      axisPointer: { type: 'cross', link: [{ xAxisIndex: 'all' }] },
+      axisPointer: { type: 'cross' },
       formatter: (params) => {
         if (!params || !params.length) return ''
         const p0 = params[0]

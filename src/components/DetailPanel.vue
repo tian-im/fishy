@@ -67,7 +67,8 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
+import { connect } from 'echarts/core'
 import TideChart from './charts/TideChart.vue'
 import WindWaveChart from './charts/WindWaveChart.vue'
 import VerdictSection from './VerdictSection.vue'
@@ -136,4 +137,7 @@ const avgCurrentDirection = computed(() => {
   if (avg < 0) avg += 360
   return avg
 })
+
+// 潮汐图与风浪图通过同一个 group 联动：hover 任一图时竖线/tooltip 同步。
+onMounted(() => connect('fishy'))
 </script>

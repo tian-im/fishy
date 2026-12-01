@@ -297,7 +297,8 @@ function windOption(d, data, o) {
   const windRows = data.wind.map((v, i) => [data.ts[i], +v.toFixed(1), data.wdir[i], v]);
   const waveRows = data.wave.map((v, i) => [data.ts[i], +v.toFixed(2), data.wdir2[i], v]);
   return {
-    tooltip: { trigger: 'axis', axisPointer: { type: 'cross', link: [{ xAxisIndex: 'all' }], label: { fontSize: 9 } }, formatter: tipFmt },
+    axisPointer: { link: [{ xAxisIndex: 'all' }] },
+    tooltip: { trigger: 'axis', axisPointer: { type: 'cross', label: { fontSize: 9 } }, formatter: tipFmt },
     grid: [
       { left: 42, right: 46, top: '3%', height: '42%' },
       { left: 42, right: 46, top: '50%', height: '42%' },
@@ -454,6 +455,9 @@ document.getElementById('dayChips').addEventListener('click', (e) => {
 /* ============ 初始化 ============ */
 tideChart = echarts.init(document.getElementById('tideChart'));
 windChart = echarts.init(document.getElementById('windChart'));
+tideChart.group = 'fishy';
+windChart.group = 'fishy';
+echarts.connect('fishy');
 render(0);
 window.addEventListener('resize', () => { tideChart.resize(); windChart.resize(); });
 </script>

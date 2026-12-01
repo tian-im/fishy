@@ -15,7 +15,7 @@
         </div>
       </div>
       <div class="h-[220px]">
-        <v-chart :option="chartOption" autoresize />
+        <v-chart :option="chartOption" autoresize group="fishy" />
       </div>
 
       <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-content/60">
@@ -51,12 +51,12 @@ import VChart from 'vue-echarts'
 import { use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import { LineChart } from 'echarts/charts'
-import { GridComponent, TooltipComponent, MarkPointComponent, MarkLineComponent } from 'echarts/components'
+import { GridComponent, TooltipComponent, AxisPointerComponent, MarkPointComponent, MarkLineComponent } from 'echarts/components'
 import { convertHeight, formatTime, degreesToCompass, convertWindSpeed } from '../../utils/format.js'
 import { useUnits } from '../../composables/useUnits.js'
 import { chartColors } from '../../utils/chartColors.js'
 
-use([CanvasRenderer, LineChart, GridComponent, TooltipComponent, MarkPointComponent, MarkLineComponent])
+use([CanvasRenderer, LineChart, GridComponent, TooltipComponent, AxisPointerComponent, MarkPointComponent, MarkLineComponent])
 
 const props = defineProps({
   times: { type: Array, default: () => [] },
