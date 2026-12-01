@@ -32,3 +32,19 @@ export const wmoCodes = {
 export function getWmoInfo(code) {
   return wmoCodes[code] || { emoji: '❓', description: 'Unknown' }
 }
+
+const wmoZh = {
+  0: '晴', 1: '基本晴', 2: '多云', 3: '阴', 45: '雾', 48: '雾凇',
+  51: '小毛毛雨', 53: '毛毛雨', 55: '大毛毛雨',
+  56: '小冻毛毛雨', 57: '大冻毛毛雨',
+  61: '小雨', 63: '中雨', 65: '大雨',
+  66: '小冻雨', 67: '大冻雨',
+  71: '小雪', 73: '中雪', 75: '大雪', 77: '霰',
+  80: '小阵雨', 81: '阵雨', 82: '强阵雨',
+  85: '小阵雪', 86: '大阵雪',
+  95: '雷暴', 96: '雷暴伴冰雹', 99: '强雷暴伴冰雹'
+}
+
+export function getWmoZh(code) {
+  return wmoZh[code] || getWmoInfo(code).description
+}

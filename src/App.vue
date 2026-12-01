@@ -15,7 +15,7 @@ const { location } = useLocation()
 const { weatherData, fetchWeather, getDayData, getPressureTrend } = useWeather()
 const { marineData, fetchMarine, getDayMarineData, getTideData, getDaySummary } = useMarine()
 const { calculateBiteTimes } = useBiteTimes()
-const { calculateRating, calculateRatingFactors, ratingToLabel } = useFishingRating()
+const { calculateRating, ratingToLabel } = useFishingRating()
 const { windUnit, tempUnit, heightUnit } = useUnits()
 
 const selectedDay = ref(0)
@@ -118,15 +118,11 @@ const currentRating = computed(() => {
   const marineSummary = currentMarineSummary.value
   const biteTimes = currentBiteTimes.value
   const pressureTrend = getPressureTrend(selectedDay.value)
-  const heights = (currentTideData.value?.heights || []).filter(h => h !== null)
-  const tideRange = heights.length ? Math.max(...heights) - Math.min(...heights) : null
 
   const score = calculateRating(weatherDay, marineSummary, biteTimes, pressureTrend)
-  const factors = calculateRatingFactors(weatherDay, marineSummary, biteTimes, pressureTrend, tideRange)
   return {
     score,
-    label: VERDICT_ZH[ratingToLabel(score)] || ratingToLabel(score),
-    factors
+    label: VERDICT_ZH[ratingToLabel(score)] || ratingToLabel(score)
   }
 })
 

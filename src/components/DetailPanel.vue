@@ -6,13 +6,23 @@
       <VerdictSection
         :score="rating.score"
         :verdict="rating.label"
-        :factors="rating.factors"
         :weatherEmoji="weatherEmoji"
-        :weatherDesc="weatherDesc"
+        :weatherDescZh="weatherDescZh"
+        :weatherDescEn="weatherDescEn"
         :tempMax="dayWeather?.tempMax"
         :tempMin="dayWeather?.tempMin"
         :precipitation="dayWeather?.precipitation ?? 0"
       />
+
+      <details class="overflow-hidden rounded-box border border-base-300 bg-base-100 text-sm">
+        <summary class="cursor-pointer select-none px-4 py-2.5 font-medium text-base-content">🧭 信息按科学重要性排序 · 排序依据</summary>
+        <ol class="space-y-1.5 border-t border-base-200 px-4 py-2.5 text-xs text-base-content/70">
+          <li><b class="text-amber-600">① 光照与昼夜节律</b> <span class="text-base-content/40">Light &amp; rhythm</span> — 晨昏窗口最基础、最稳定</li>
+          <li><b class="text-sky-600">② 潮汐与水流</b> <span class="text-base-content/40">Tide &amp; current</span> — 近海/河口关键，搬运饵料（含涌浪）</li>
+          <li><b class="text-cyan-600">③ 水温</b> <span class="text-base-content/40">Water temp</span> — 决定代谢与活跃上限</li>
+          <li><b class="text-teal-600">④ 风与浪</b> <span class="text-base-content/40">Wind &amp; waves</span> — 通过水体扰动起作用（气压并入，作为间接信号）</li>
+        </ol>
+      </details>
 
       <BiteTimesSection
         :majors="biteTimes.majors"
@@ -72,7 +82,7 @@ import VerdictSection from './VerdictSection.vue'
 import WaterTempSection from './WaterTempSection.vue'
 import BiteTimesSection from './BiteTimesSection.vue'
 import HourlyTable from './HourlyTable.vue'
-import { getWmoInfo } from '../utils/wmoCodes.js'
+import { getWmoInfo, getWmoZh } from '../utils/wmoCodes.js'
 
 const props = defineProps({
   rating: { type: Object, default: () => ({ score: 0, label: '', factors: { light: 50, tide: 50, temp: 50, windWave: 50, pressure: 50 } }) },
@@ -102,7 +112,12 @@ const weatherEmoji = computed(() => {
   return getWmoInfo(weatherCode.value).emoji
 })
 
-const weatherDesc = computed(() => {
+const weatherDescZh = computed(() => {
+  if (weatherCode.value === null) return '—'
+  return getWmoZh(weatherCode.value)
+})
+
+const weatherDescEn = computed(() => {
   if (weatherCode.value === null) return '—'
   return getWmoInfo(weatherCode.value).description
 })

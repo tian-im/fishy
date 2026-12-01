@@ -1,9 +1,11 @@
 <template>
   <div class="card bg-base-100 shadow-sm">
     <div class="card-body p-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 class="text-base font-semibold text-base-content">④ 风与浪 <span class="ml-1 text-xs font-normal text-base-content/60">Wind &amp; Waves</span> · 气压并入</h3>
-        <span class="badge badge-ghost badge-sm">📊 间接信号在底部</span>
+      <div class="flex items-center gap-2.5">
+        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white" style="background:#14b8a6">4</span>
+        <h3 class="text-base font-semibold text-base-content">风与浪</h3>
+        <span class="text-[10px] uppercase tracking-wide text-base-content/40">Wind &amp; Waves</span>
+        <span class="ml-auto badge badge-ghost badge-sm">气压并入</span>
       </div>
       <div class="h-[480px]">
         <v-chart :option="chartOption" autoresize />
@@ -121,6 +123,10 @@ const chartOption = computed(() => {
 
   const windRows = props.windSpeeds.map((w, i) => [ts[i], +convertedWind[i].toFixed(1), props.windDirections[i], w])
   const waveRows = props.waveHeights.map((h, i) => [ts[i], +convertedWave[i].toFixed(2), props.waveDirections[i], h])
+  const windRangeData = (lo, hi) => props.windSpeeds.map((w, i) => {
+    if (w == null) return [ts[i], null]
+    return [ts[i], (w >= lo && w < hi) ? +convertedWind[i].toFixed(1) : null]
+  })
 
   const validPres = props.pressures.filter(p => p != null)
   const pmin = validPres.length ? Math.floor(Math.min(...validPres)) - 2 : 1000
@@ -187,25 +193,11 @@ const chartOption = computed(() => {
       { gridIndex: 3, type: 'value', name: '气压 hPa', min: pmin, max: pmax, nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { lineStyle: { color: '#eef2f7' } } }
     ],
     series: [
-      {
-        name: '风速 Wind',
-        type: 'bar',
-        xAxisIndex: 0,
-        yAxisIndex: 0,
-        barWidth: 45 * 60 * 1000,
-        data: props.windSpeeds.map((w, i) => ({ value: [ts[i], +convertedWind[i].toFixed(1)], itemStyle: { color: windColor(w), opacity: windShade(w) } })),
-        markLine: buildMarkline(true)
-      },
+      { name: '风速', type: 'line', xAxisIndex: 0, yAxisIndex: 0, smooth: true, showSymbol: false, connectNulls: false, lineStyle: { color: '#22c55e', width: 2 }, data: windRangeData(-Infinity, 20), markLine: buildMarkline(true) },
+      { name: '风速', type: 'line', xAxisIndex: 0, yAxisIndex: 0, smooth: true, showSymbol: false, connectNulls: false, lineStyle: { color: '#eab308', width: 2 }, data: windRangeData(20, 40) },
+      { name: '风速', type: 'line', xAxisIndex: 0, yAxisIndex: 0, smooth: true, showSymbol: false, connectNulls: false, lineStyle: { color: '#ef4444', width: 2 }, data: windRangeData(40, Infinity) },
       arrowSeries(0, 0, '风向', windRows, windColor, windShade, 2),
-      {
-        name: '浪高 Wave',
-        type: 'bar',
-        xAxisIndex: 1,
-        yAxisIndex: 1,
-        barWidth: 45 * 60 * 1000,
-        data: props.waveHeights.map((h, i) => ({ value: [ts[i], +convertedWave[i].toFixed(2)], itemStyle: { color: waveColor(), opacity: waveShade(h) } })),
-        markLine: buildMarkline(false)
-      },
+      { name: '浪高', type: 'line', xAxisIndex: 1, yAxisIndex: 1, smooth: true, showSymbol: false, lineStyle: { color: '#3b82f6', width: 2 }, areaStyle: { color: 'rgba(59,130,246,.10)' }, data: props.waveHeights.map((h, i) => [ts[i], h == null ? null : +convertedWave[i].toFixed(2)]), markLine: buildMarkline(false) },
       arrowSeries(1, 1, '浪向', waveRows, waveColor, waveShade, 2),
       {
         name: '涌浪周期 Period',

@@ -1,7 +1,11 @@
 <template>
   <div class="card bg-base-100 shadow-sm">
     <div class="card-body p-4">
-      <h3 class="text-base font-semibold text-base-content">③ 水温 <span class="ml-1 text-xs font-normal text-base-content/60">Water Temp</span></h3>
+      <div class="flex items-center gap-2.5">
+        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white" style="background:#06b6d4">3</span>
+        <h3 class="text-base font-semibold text-base-content">水温</h3>
+        <span class="text-[10px] uppercase tracking-wide text-base-content/40">Water Temp</span>
+      </div>
       <div class="mt-2 flex items-end gap-2">
         <span class="text-3xl font-bold" style="color: #06b6d4">{{ formattedSeaTemp }}</span>
         <span class="pb-1 text-xs text-base-content/50">{{ tempTrendLabel }}</span>

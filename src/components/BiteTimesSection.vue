@@ -1,10 +1,12 @@
 <template>
   <div class="card bg-base-100 shadow-sm">
     <div class="card-body p-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 class="text-base font-semibold text-base-content">① 光照与昼夜节律 <span class="ml-1 text-xs font-normal text-base-content/60">Light &amp; Rhythm</span></h3>
-        <div class="flex items-center gap-1.5">
-          <span class="text-xl">{{ moonPhaseEmoji }}</span>
+      <div class="flex items-center gap-2.5">
+        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white" style="background:#f59e0b">1</span>
+        <h3 class="text-base font-semibold text-base-content">光照与昼夜节律</h3>
+        <span class="text-[10px] uppercase tracking-wide text-base-content/40">Light &amp; Rhythm</span>
+        <div class="ml-auto flex items-center gap-1.5">
+          <span class="text-lg">{{ moonPhaseEmoji }}</span>
           <span class="text-xs text-base-content/60">{{ moonPhaseName }} · {{ Math.round(moonIllumination * 100) }}%</span>
         </div>
       </div>
@@ -34,6 +36,7 @@
         <span class="text-xs text-base-content/60">🌅 {{ sunriseText }}</span>
         <span class="text-xs text-base-content/60">🌇 {{ sunsetText }}</span>
       </div>
+      <p class="mt-2 text-xs leading-snug text-base-content/50">弱光下鱼类视觉优势与隐蔽性平衡，晨昏捕食成功率最高——最基础、最稳定的因子。</p>
     </div>
   </div>
 </template>

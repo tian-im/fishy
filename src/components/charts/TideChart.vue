@@ -1,9 +1,11 @@
 <template>
   <div class="card bg-base-100 shadow-sm">
     <div class="card-body p-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 class="text-base font-semibold text-base-content">② 潮汐与水流 <span class="ml-1 text-xs font-normal text-base-content/60">Tide &amp; Current</span></h3>
-        <div class="flex flex-wrap gap-1.5">
+      <div class="flex items-center gap-2.5">
+        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white" style="background:#0ea5e9">2</span>
+        <h3 class="text-base font-semibold text-base-content">潮汐与水流</h3>
+        <span class="text-[10px] uppercase tracking-wide text-base-content/40">Tide &amp; Current</span>
+        <div class="ml-auto flex flex-wrap gap-1.5">
           <span v-for="(tide, i) in highTides" :key="'h' + i" class="badge badge-success badge-sm">
             H {{ formatTime(tide.time) }} {{ formatHeight(tide.height) }}
           </span>
@@ -38,6 +40,7 @@
           </span>
         </div>
       </div>
+      <p class="mt-2 text-xs leading-snug text-base-content/50">潮流搬运饵料并形成回流伏击点；涌浪周期与浪高决定近岸翻浪强度。</p>
     </div>
   </div>
 </template>
