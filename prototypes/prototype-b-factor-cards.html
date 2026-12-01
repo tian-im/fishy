@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>原型 B · 科学因子卡片 (v2) — FishWeather</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<style>
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; background:#f6f7f9; }
+  .mono { font-variant-numeric: tabular-nums; }
+  .rank {
+    width:1.5rem; height:1.5rem; border-radius:9999px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:.72rem; font-weight:700; color:#fff; flex-shrink:0;
+  }
+  .chart { width:100%; height:180px; }
+  .chart-tall { width:100%; height:480px; }
+</style>
+</head>
+<body class="text-slate-800">
+
+<!-- ===== 顶栏（宽度与内容区对齐） ===== -->
+<header class="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
+  <div class="mx-auto flex max-w-2xl items-center justify-between px-3 py-3">
+    <div class="flex items-center gap-2">
+      <span class="text-xl">🎣</span>
+      <span class="text-sm font-bold text-slate-900">FishWeather</span>
+      <span class="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">科学排序版 · Scientific</span>
+    </div>
+    <div class="text-right leading-tight">
+      <div class="text-sm font-medium text-slate-700">厦门 · 近海</div>
+      <div class="text-[10px] text-slate-400">Xiamen Bay</div>
+    </div>
+  </div>
+</header>
+
+<main class="mx-auto max-w-2xl px-3 pb-16">
+
+  <!-- ===== 日滑块 Day slider ===== -->
+  <div class="mt-3 rounded-xl border border-slate-200 bg-white px-2 py-2 shadow-sm">
+    <div class="flex items-center justify-between">
+      <button id="prev" class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 active:bg-slate-200">◀</button>
+      <div class="text-center leading-tight">
+        <div id="dayLabel" class="text-sm font-bold text-slate-900">今天 · 11月30日</div>
+        <div id="daySub" class="text-[11px] text-slate-400">Today</div>
+      </div>
+      <button id="next" class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 active:bg-slate-200">▶</button>
+    </div>
+    <div id="dayChips" class="mt-2 flex gap-1.5 overflow-x-auto pb-0.5"></div>
+  </div>
+
+  <!-- ===== 结论条 ===== -->
+  <div id="verdict" class="mt-3"></div>
+
+  <!-- ===== 排序依据 ===== -->
+  <details class="group mt-3 overflow-hidden rounded-xl border border-slate-200 bg-white text-[12px]">
+    <summary class="flex cursor-pointer items-center justify-between px-3 py-2.5 font-medium text-slate-600 select-none">
+      <span>🧭 信息按科学重要性排序 · 排序依据</span>
+      <span class="text-slate-400 transition group-open:rotate-180">▾</span>
+    </summary>
+    <ol class="space-y-1.5 border-t border-slate-100 px-3 py-2.5 text-slate-600">
+      <li><b class="text-amber-600">① 光照与昼夜节律</b> <span class="text-slate-400">Light & rhythm</span> — 晨昏窗口最基础、最稳定</li>
+      <li><b class="text-sky-600">② 潮汐与水流</b> <span class="text-slate-400">Tide & current</span> — 近海/河口关键，搬运饵料（含涌浪）</li>
+      <li><b class="text-cyan-600">③ 水温与溶氧</b> <span class="text-slate-400">Water & oxygen</span> — 决定代谢与活跃上限</li>
+      <li><b class="text-teal-600">④ 风与浪</b> <span class="text-slate-400">Wind & waves</span> — 通过水体扰动起作用（气压并入此处，作为间接信号）</li>
+    </ol>
+  </details>
+
+  <!-- ===== ① 光照与昼夜节律 ===== -->
+  <div class="mt-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div class="flex items-start gap-3">
+      <span class="rank bg-amber-500">1</span>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-baseline justify-between">
+          <h2 class="text-sm font-bold text-slate-900">光照与昼夜节律</h2>
+          <span class="text-[10px] uppercase tracking-wide text-slate-400">Light & Rhythm</span>
+        </div>
+        <div id="lightBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ② 潮汐与水流 ===== -->
+  <div class="mt-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div class="flex items-start gap-3">
+      <span class="rank bg-sky-500">2</span>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-baseline justify-between">
+          <h2 class="text-sm font-bold text-slate-900">潮汐与水流</h2>
+          <span class="text-[10px] uppercase tracking-wide text-slate-400">Tide & Current</span>
+        </div>
+        <div id="tideMeta" class="mt-1"></div>
+        <div id="tideChart" class="chart mt-2"></div>
+        <div class="mt-1 flex flex-wrap gap-x-3 text-[11px] text-slate-400">
+          <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#0ea5e9"></span>潮高 Tide (m)</span>
+          <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#14b8a6"></span>涌浪 Swell (m)</span>
+          <span class="text-amber-500">🌅 日出</span>
+          <span class="text-orange-400">🌇 日落</span>
+          <span class="text-slate-600">│ 现在</span>
+        </div>
+        <p class="mt-2 text-[11px] leading-snug text-slate-400">潮流搬运饵料并形成回流伏击点；涌浪周期与浪高决定近岸翻浪强度。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ③ 水温与溶氧 ===== -->
+  <div class="mt-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div class="flex items-start gap-3">
+      <span class="rank bg-cyan-500">3</span>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-baseline justify-between">
+          <h2 class="text-sm font-bold text-slate-900">水温与溶氧</h2>
+          <span class="text-[10px] uppercase tracking-wide text-slate-400">Water & Oxygen</span>
+        </div>
+        <div id="tempBody" class="mt-2"></div>
+        <p class="mt-2 text-[11px] leading-snug text-slate-400">鱼类是变温动物，水温决定消化与代谢上限；风浪搅动增氧，闷热低氧时局部风浪反而助活跃。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ④ 风与浪（含气压） ===== -->
+  <div class="mt-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div class="flex items-start gap-3">
+      <span class="rank bg-teal-500">4</span>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-baseline justify-between">
+          <h2 class="text-sm font-bold text-slate-900">风与浪 <span class="text-[11px] font-normal text-slate-400">· 气压并入</span></h2>
+          <span class="text-[10px] uppercase tracking-wide text-slate-400">Wind & Waves</span>
+        </div>
+        <div id="windChart" class="chart-tall mt-2"></div>
+        <div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-400">
+          <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#22c55e"></span>风速 &lt;20</span>
+          <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#eab308"></span>风速 ≥20</span>
+          <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#ef4444"></span>风速 ≥40</span>
+          <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#3b82f6"></span>浪高 / 浪向</span>
+          <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#6366f1"></span>涌浪周期</span>
+          <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#94a3b8"></span>气压</span>
+          <span class="text-amber-500">🌅 日出</span>
+          <span class="text-orange-400">🌇 日落</span>
+          <span class="text-slate-600">│ 现在</span>
+        </div>
+        <p class="mt-1 text-[11px] text-slate-400">↑ 箭头指向来向；颜色按风速分级，颜色越深表示风速/浪高越大。</p>
+        <p class="mt-2 text-[11px] leading-snug text-slate-400">风浪作用在"水体扰动"而非浪高本身；气压为间接信号，降级置于底部参考。</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="mt-6 text-center text-[11px] text-slate-400">
+    演示原型 Prototype B v2 · 科学因子卡片 · 数据为 mock 演示用 · 图表数据粒度为每 30 分钟
+  </footer>
+</main>
+
+<script>
+/* ============ 工具函数 ============ */
+function rnd(seed) { const x = Math.sin(seed) * 43758.5453; return x - Math.floor(x); }
+function HHmm(ms) { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function toMin(t) { const [h, m] = t.split(':').map(Number); return h * 60 + m; }
+function toStr(m) { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+function plus(t, min) { return toStr(toMin(t) + min); }
+function compass(deg) { const d = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']; return d[Math.round(((deg % 360) + 360) % 360 / 45) % 8]; }
+function toTs(t) { const [h, m] = t.split(':').map(Number); return BASE + h * 3600 * 1000 + m * 60 * 1000; }
+
+/* ============ 时间基准 ============ */
+const _base = new Date(); _base.setHours(0, 0, 0, 0);
+const BASE = _base.getTime();
+const NOW = Date.now();
+const N = 48;                 // 每 30 分钟一个点
+const DT = 30 * 60 * 1000;
+
+/* ============ 7 天元数据 ============ */
+const DAYS = [
+  { name:'今天', en:'Today', date:'11月30日', emoji:'⛅', desc:'多云', descEn:'Cloudy', precip:0.1, tMax:21, tMin:18, sea:21.5, oxy:6.8, moon:'上弦月', illum:42, score:78, verdict:'建议出钓', sunrise:'06:28', sunset:'17:12', trend:'falling' },
+  { name:'周二', en:'Tue',   date:'12月1日',  emoji:'🌤', desc:'晴间多云', descEn:'Partly cloudy', precip:0.0, tMax:22, tMin:18, sea:21.8, oxy:6.9, moon:'上弦月', illum:50, score:64, verdict:'一般',   sunrise:'06:29', sunset:'17:11', trend:'stable'  },
+  { name:'周三', en:'Wed',   date:'12月2日',  emoji:'🌧', desc:'小雨', descEn:'Light rain', precip:4.2, tMax:20, tMin:16, sea:21.0, oxy:6.2, moon:'盈凸月', illum:59, score:52, verdict:'一般',   sunrise:'06:30', sunset:'17:11', trend:'rising'  },
+  { name:'周四', en:'Thu',   date:'12月3日',  emoji:'☀️', desc:'晴', descEn:'Sunny', precip:0.0, tMax:23, tMin:17, sea:22.1, oxy:7.0, moon:'盈凸月', illum:68, score:81, verdict:'很适合', sunrise:'06:31', sunset:'17:10', trend:'stable'  },
+  { name:'周五', en:'Fri',   date:'12月4日',  emoji:'⛅', desc:'多云', descEn:'Cloudy', precip:0.3, tMax:21, tMin:17, sea:21.7, oxy:6.7, moon:'盈凸月', illum:77, score:70, verdict:'建议出钓', sunrise:'06:31', sunset:'17:10', trend:'rising'  },
+  { name:'周六', en:'Sat',   date:'12月5日',  emoji:'🌬', desc:'强风', descEn:'Strong wind', precip:0.0, tMax:19, tMin:15, sea:20.9, oxy:6.4, moon:'满月',   illum:86, score:45, verdict:'谨慎',   sunrise:'06:32', sunset:'17:09', trend:'falling' },
+  { name:'周日', en:'Sun',   date:'12月6日',  emoji:'⛅', desc:'多云', descEn:'Cloudy', precip:0.2, tMax:20, tMin:16, sea:21.2, oxy:6.6, moon:'亏凸月', illum:92, score:59, verdict:'一般',   sunrise:'06:33', sunset:'17:09', trend:'stable'  },
+];
+
+/* ============ 每小时/半小时数据生成 ============ */
+function gen(d) {
+  const o = DAYS[d];
+  const phase = d * 0.83;
+  const pAmt = o.trend === 'falling' ? -6 : o.trend === 'rising' ? 5 : 0;
+  const ts = [], tide = [], swell = [], wind = [], gust = [], wdir = [], wave = [], wdir2 = [], period = [], pres = [];
+  for (let i = 0; i < N; i++) {
+    const h = i * 0.5;
+    ts.push(BASE + i * DT);
+    tide.push(1.7 + 1.2 * Math.sin(2 * Math.PI * (h - 2 - phase) / 12.42) + 0.4 * Math.sin(2 * Math.PI * h / 24 + 1.2) + 0.06 * rnd(i + d));
+    swell.push(0.5 + 0.45 * Math.sin(2 * Math.PI * h / 24 + d * 0.6) + 0.2 * rnd(i * 3 + d * 7));
+    const w = 8 + 6 * Math.sin(2 * Math.PI * (h - 13) / 24) + 3.5 * rnd(i * 5 + d * 3);
+    wind.push(w);
+    gust.push(w * 1.35 + 2 * rnd(i * 7 + d));
+    wdir.push((45 + 25 * Math.sin(2 * Math.PI * h / 24 + d * 1.3) + 6 * rnd(i * 11 + d * 5) + 360) % 360);
+    const wh = 0.25 + w / 22 + 0.35 * Math.sin(2 * Math.PI * h / 24 + d) + 0.15 * rnd(i * 13 + d * 2);
+    wave.push(wh);
+    wdir2.push((130 + 45 * Math.sin(2 * Math.PI * h / 24 + d * 0.9) + 8 * rnd(i * 17 + d * 11) + 360) % 360);
+    period.push(7 + 2.2 * Math.sin(2 * Math.PI * h / 24 + d * 0.5) + 1.0 * rnd(i * 19 + d * 13));
+    pres.push(1013 + pAmt * (i / N) + 0.8 * Math.sin(2 * Math.PI * h / 24 + d) + 0.5 * rnd(i * 23 + d * 17));
+  }
+  return { ts, tide, swell, wind, gust, wdir, wave, wdir2, period, pres };
+}
+
+function tideExtrema(arr, ts) {
+  const highs = [], lows = [];
+  for (let i = 1; i < arr.length - 1; i++) {
+    if (arr[i] > arr[i - 1] && arr[i] > arr[i + 1]) highs.push([ts[i], arr[i]]);
+    if (arr[i] < arr[i - 1] && arr[i] < arr[i + 1]) lows.push([ts[i], arr[i]]);
+  }
+  return { highs, lows };
+}
+
+/* ============ 竖线（现在 / 日出 / 日落） ============ */
+function mlData(sunriseTs, sunsetTs, nowTs, withLabel) {
+  const label = withLabel ? { fontSize: 9 } : { show: false };
+  return [
+    { xAxis: sunriseTs, lineStyle: { color: '#f59e0b', type: 'dashed', width: 1 }, label: { ...label, formatter: '🌅', position: 'insideEndTop' } },
+    { xAxis: sunsetTs,  lineStyle: { color: '#fb923c', type: 'dashed', width: 1 }, label: { ...label, formatter: '🌇', position: 'insideEndTop' } },
+    { xAxis: nowTs,     lineStyle: { color: '#334155', type: 'solid', width: 1.5 }, label: { ...label, formatter: '现在 ' + HHmm(nowTs), position: 'insideEndTop', color: '#334155' } },
+  ];
+}
+
+/* ============ 潮汐图 option ============ */
+function tideOption(d, data, o) {
+  const sunriseTs = toTs(o.sunrise), sunsetTs = toTs(o.sunset);
+  const nowTs = Math.min(Math.max(NOW, BASE), BASE + 24 * 3600 * 1000);
+  const ext = tideExtrema(data.tide, data.ts);
+  const markPoints = [
+    ...ext.highs.map(p => ({ coord: p, value: 'H', symbol: 'pin', symbolSize: 26, itemStyle: { color: '#10b981' }, label: { fontSize: 9, color: '#fff' } })),
+    ...ext.lows.map(p => ({ coord: p, value: 'L', symbol: 'pin', symbolSize: 26, itemStyle: { color: '#f43f5e' }, label: { fontSize: 9, color: '#fff' } })),
+  ];
+  return {
+    grid: { left: 42, right: 42, top: 26, bottom: 24 },
+    tooltip: { trigger: 'axis', formatter: tipFmt },
+    xAxis: { type: 'time', min: BASE, max: BASE + 24 * 3600 * 1000, minInterval: 3600 * 1000, axisLabel: { formatter: HHmm, hideOverlap: true }, axisLine: { lineStyle: { color: '#cbd5e1' } }, axisTick: { show: false } },
+    yAxis: [
+      { type: 'value', name: '潮高 m', min: 0, max: 3.6, nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { lineStyle: { color: '#eef2f7' } } },
+      { type: 'value', name: '涌浪 m', min: 0, max: 1.5, position: 'right', nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { show: false } },
+    ],
+    series: [
+      {
+        name: '潮高 Tide', type: 'line', smooth: true, showSymbol: false, yAxisIndex: 0,
+        data: data.tide.map((v, i) => [data.ts[i], +v.toFixed(2)]),
+        lineStyle: { color: '#0ea5e9', width: 2 },
+        areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: 'rgba(14,165,233,.25)' }, { offset: 1, color: 'rgba(14,165,233,.02)' }] } },
+        markPoint: { data: markPoints },
+        markLine: { symbol: 'none', silent: true, data: mlData(sunriseTs, sunsetTs, nowTs, true) },
+      },
+      {
+        name: '涌浪 Swell', type: 'line', smooth: true, showSymbol: false, yAxisIndex: 1,
+        data: data.swell.map((v, i) => [data.ts[i], +v.toFixed(2)]),
+        lineStyle: { color: '#14b8a6', width: 1.5, type: 'dashed' },
+      },
+    ],
+  };
+}
+
+/* ============ 方向箭头 & 颜色 ============ */
+function windColor(v) { return v < 20 ? '#22c55e' : v < 40 ? '#eab308' : '#ef4444'; }
+function windShade(v) { return Math.min(1, 0.55 + v / 40 * 0.45); }
+function waveColor(v) { return '#3b82f6'; }
+function waveShade(v) { return Math.min(1, 0.5 + v / 2 * 0.5); }
+
+/* 方向箭头：锚定在柱顶，旋转指向来向，长度固定，颜色/深浅随量级 */
+function arrowSeries(xIdx, yIdx, name, rows, colorFn, shadeFn, step) {
+  const sampled = [];
+  for (let i = 0; i < rows.length; i += step) sampled.push(rows[i]);
+  return {
+    name, type: 'custom', xAxisIndex: xIdx, yAxisIndex: yIdx, silent: true, z: 20,
+    renderItem: (params, api) => {
+      const t = api.value(0), mag = api.value(1), dir = api.value(2);
+      const pt = api.coord([t, mag]);
+      if (!pt) return;
+      const x = pt[0], y = pt[1];
+      const len = 12;
+      const rad = dir * Math.PI / 180;
+      const dx = Math.sin(rad) * len, dy = -Math.cos(rad) * len;
+      const ax = x + dx, ay = y + dy;
+      const head = 5;
+      const bx = ax - (dx / len) * head, by = ay - (dy / len) * head;
+      const pxx = Math.cos(rad) * head * 0.55, pyy = Math.sin(rad) * head * 0.55;
+      const color = colorFn(mag), op = shadeFn(mag);
+      return {
+        type: 'group',
+        children: [
+          { type: 'line', shape: { x1: x, y1: y, x2: ax, y2: ay }, style: { stroke: color, lineWidth: 2, opacity: op } },
+          { type: 'polygon', shape: { points: [[ax, ay], [bx + pxx, by + pyy], [bx - pxx, by - pyy]] }, style: { fill: color, opacity: op } },
+        ],
+      };
+    },
+    data: sampled,
+  };
+}
+
+/* ============ 风/浪/周期/气压 多网格 option ============ */
+function windOption(d, data, o) {
+  const sunriseTs = toTs(o.sunrise), sunsetTs = toTs(o.sunset);
+  const nowTs = Math.min(Math.max(NOW, BASE), BASE + 24 * 3600 * 1000);
+  const pmin = Math.floor(Math.min(...data.pres)) - 2, pmax = Math.ceil(Math.max(...data.pres)) + 2;
+  const timeAxis = (gridIndex, showLabel) => ({
+    gridIndex, type: 'time', min: BASE, max: BASE + 24 * 3600 * 1000, minInterval: 3600 * 1000,
+    axisLabel: { formatter: HHmm, hideOverlap: true, show: showLabel }, axisLine: { lineStyle: { color: '#cbd5e1' } }, axisTick: { show: false },
+  });
+  const mk = (withLabel) => ({ symbol: 'none', silent: true, data: mlData(sunriseTs, sunsetTs, nowTs, withLabel) });
+  const windRows = data.wind.map((v, i) => [data.ts[i], +v.toFixed(1), data.wdir[i]]);
+  const waveRows = data.wave.map((v, i) => [data.ts[i], +v.toFixed(2), data.wdir2[i]]);
+  return {
+    tooltip: { trigger: 'axis', axisPointer: { type: 'cross', link: [{ xAxisIndex: 'all' }], label: { fontSize: 9 } }, formatter: tipFmt },
+    grid: [
+      { left: 42, right: 30, top: '3%', height: '20%' },
+      { left: 42, right: 30, top: '29%', height: '20%' },
+      { left: 42, right: 30, top: '55%', height: '17%' },
+      { left: 42, right: 30, top: '78%', height: '17%' },
+    ],
+    xAxis: [timeAxis(0, false), timeAxis(1, false), timeAxis(2, false), timeAxis(3, true)],
+    yAxis: [
+      { gridIndex: 0, type: 'value', name: '风速 km/h', min: 0, max: 28, nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { lineStyle: { color: '#eef2f7' } } },
+      { gridIndex: 1, type: 'value', name: '浪高 m', min: 0, max: 2, nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { lineStyle: { color: '#eef2f7' } } },
+      { gridIndex: 2, type: 'value', name: '周期 s', min: 0, max: 14, nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { lineStyle: { color: '#eef2f7' } } },
+      { gridIndex: 3, type: 'value', name: '气压 hPa', min: pmin, max: pmax, nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { lineStyle: { color: '#eef2f7' } } },
+    ],
+    series: [
+      { name: '风速 Wind', type: 'bar', xAxisIndex: 0, yAxisIndex: 0, barWidth: 20 * 60 * 1000, data: windRows.map(r => ({ value: [r[0], r[1]], itemStyle: { color: windColor(r[1]), opacity: windShade(r[1]) } })), markLine: mk(true) },
+      arrowSeries(0, 0, '风向', windRows, windColor, windShade, 4),
+      { name: '浪高 Wave', type: 'bar', xAxisIndex: 1, yAxisIndex: 1, barWidth: 20 * 60 * 1000, data: waveRows.map(r => ({ value: [r[0], r[1]], itemStyle: { color: waveColor(r[1]), opacity: waveShade(r[1]) } })), markLine: mk(false) },
+      arrowSeries(1, 1, '浪向', waveRows, waveColor, waveShade, 4),
+      { name: '涌浪周期 Period', type: 'line', xAxisIndex: 2, yAxisIndex: 2, smooth: true, showSymbol: false, lineStyle: { color: '#6366f1', width: 1.5 }, areaStyle: { color: 'rgba(99,102,241,.10)' }, data: data.period.map((v, i) => [data.ts[i], +v.toFixed(1)]), markLine: mk(false) },
+      { name: '气压 Pressure', type: 'line', xAxisIndex: 3, yAxisIndex: 3, smooth: true, showSymbol: false, lineStyle: { color: '#94a3b8', width: 1.5 }, areaStyle: { color: 'rgba(148,163,184,.12)' }, data: data.pres.map((v, i) => [data.ts[i], +v.toFixed(1)]), markLine: mk(false) },
+    ],
+  };
+}
+
+function tipFmt(params) {
+  if (!params || !params.length) return '';
+  const first = params[0].value;
+  const t = first && Array.isArray(first) ? HHmm(first[0]) : '';
+  let s = '<b>' + t + '</b>';
+  params.forEach(p => {
+    const v = Array.isArray(p.value) ? p.value[1] : p.value;
+    if (v == null) return;
+    s += '<br/>' + p.marker + p.seriesName + ': ' + (+v).toFixed(1);
+  });
+  return s;
+}
+
+/* ============ 渲染 ============ */
+let cur = 0;
+let tideChart, windChart;
+
+function scoreColor(s) {
+  if (s >= 80) return ['from-emerald-400', 'to-teal-500', 'text-emerald-700'];
+  if (s >= 65) return ['from-sky-400', 'to-cyan-500', 'text-sky-700'];
+  if (s >= 50) return ['from-amber-400', 'to-orange-400', 'text-amber-700'];
+  return ['from-rose-400', 'to-red-400', 'text-rose-700'];
+}
+
+function render(d) {
+  const o = DAYS[d];
+  const data = gen(d);
+
+  // 日滑块
+  document.getElementById('dayLabel').textContent = o.name + ' · ' + o.date;
+  document.getElementById('daySub').textContent = o.en + ' · ' + o.emoji + ' ' + o.moon;
+  document.getElementById('dayChips').innerHTML = DAYS.map((dd, i) =>
+    `<button data-i="${i}" class="chip shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition ${i === d ? 'bg-sky-500 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}">
+      <div>${dd.name}</div>
+      <div class="text-[11px] ${i === d ? 'text-sky-100' : 'text-slate-400'}">${dd.emoji} <span class="mono">${dd.score}</span></div>
+    </button>`
+  ).join('');
+
+  // 结论条
+  const [g1, g2, txt] = scoreColor(o.score);
+  document.getElementById('verdict').innerHTML = `
+    <div class="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${g1} ${g2} text-center text-white">
+          <div class="leading-tight"><div class="text-lg font-bold leading-none">${o.score}</div><div class="text-[9px] leading-none opacity-90">分</div></div>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="text-sm font-bold text-slate-900">${o.verdict} <span class="text-[11px] font-normal text-slate-400">· ${o.en}</span></div>
+          <div class="mt-0.5 truncate text-[12px] text-slate-500">晨昏双窗口 + 午后涨潮带饵 + 水温适宜；气压微降留意锋面。</div>
+        </div>
+      </div>
+      <div class="mt-2 flex items-center gap-2 border-t border-slate-100 pt-2 text-[12px]">
+        <span class="text-lg leading-none">${o.emoji}</span>
+        <span class="font-medium text-slate-700">${o.desc}</span>
+        <span class="text-slate-400">${o.descEn}</span>
+        <span class="mono text-slate-600">${o.tMax}°/${o.tMin}°</span>
+        <span class="ml-auto text-slate-400">降水 ${o.precip} mm</span>
+      </div>
+    </div>`;
+
+  // ① 光照
+  const major1 = [plus(o.sunrise, -15), plus(o.sunrise, 105)];
+  const major2 = [plus(o.sunset, -15), plus(o.sunset, 105)];
+  const minor1 = [plus(o.sunrise, 345), plus(o.sunrise, 465)];
+  const minor2 = [plus(o.sunset, -375), plus(o.sunset, -255)];
+  document.getElementById('lightBody').innerHTML = `
+    <div class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-slate-600">
+      <span>🌅 日出 <b class="mono">${o.sunrise}</b></span>
+      <span>🌇 日落 <b class="mono">${o.sunset}</b></span>
+      <span>🌓 ${o.moon} <b class="mono">${o.illum}%</b></span>
+    </div>
+    <div class="mt-2 space-y-1.5">
+      <div class="flex items-center justify-between rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-[12px]">
+        <span class="font-semibold text-amber-700">主窗口 Major ⭐⭐⭐</span>
+        <span class="mono text-amber-900">${major1[0]} – ${major1[1]} · ${major2[0]} – ${major2[1]}</span>
+      </div>
+      <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-[12px]">
+        <span class="text-slate-500">次窗口 Minor ⭐</span>
+        <span class="mono text-slate-600">${minor1[0]} – ${minor1[1]} · ${minor2[0]} – ${minor2[1]}</span>
+      </div>
+    </div>
+    <p class="mt-2 text-[11px] leading-snug text-slate-400">弱光下鱼类视觉优势与隐蔽性平衡，晨昏捕食成功率最高——最基础、最稳定的因子。</p>`;
+
+  // ② 潮汐 meta（洋流 + 涨落潮）
+  const nowIdx = Math.round((Math.min(Math.max(NOW, BASE), BASE + 24 * 3600 * 1000) - BASE) / DT);
+  const rising = data.tide[nowIdx] > data.tide[Math.max(0, nowIdx - 1)];
+  const curVel = (0.4 + 0.2 * rnd(d * 31)).toFixed(1);
+  const curDir = Math.round(135 + d * 20) % 360;
+  const ext = tideExtrema(data.tide, data.ts);
+  const hh = ext.highs.map(p => 'H ' + HHmm(p[0]) + ' ' + p[1].toFixed(1) + 'm').join(' · ');
+  const ll = ext.lows.map(p => 'L ' + HHmm(p[0]) + ' ' + p[1].toFixed(1) + 'm').join(' · ');
+  document.getElementById('tideMeta').innerHTML = `
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-slate-600">
+      <span class="rounded-full bg-sky-100 px-2 py-0.5 font-medium text-sky-700">${rising ? '涨潮中 ↗' : '落潮中 ↘'}</span>
+      <span>🌀 洋流 ${curVel} kn · ${compass(curDir)}</span>
+    </div>
+    <div class="mt-1 flex flex-wrap gap-x-3 text-[11px] text-slate-500">
+      <span class="text-emerald-600">${hh}</span>
+      <span class="text-rose-500">${ll}</span>
+    </div>`;
+
+  // ③ 水温
+  const tempTrend = ['微降 ↓', '稳定 →', '微升 ↑'][d % 3];
+  document.getElementById('tempBody').innerHTML = `
+    <div class="grid grid-cols-2 gap-3">
+      <div class="rounded-lg bg-slate-50 p-3">
+        <div class="text-[11px] text-slate-400">水温 Water temp</div>
+        <div class="mono text-2xl font-bold text-cyan-600">${o.sea}<span class="text-sm">°C</span></div>
+        <div class="text-[11px] text-slate-500">趋势 ${tempTrend}</div>
+      </div>
+      <div class="rounded-lg bg-slate-50 p-3">
+        <div class="text-[11px] text-slate-400">溶氧 Oxygen</div>
+        <div class="mono text-2xl font-bold text-cyan-600">${o.oxy}<span class="text-sm">mg/L</span></div>
+        <div class="text-[11px] ${o.oxy >= 6.5 ? 'text-emerald-600' : 'text-amber-600'}">${o.oxy >= 6.5 ? '良好' : '偏低'}</div>
+      </div>
+    </div>`;
+
+  // 图表
+  tideChart.setOption(tideOption(d, data, o), true);
+  windChart.setOption(windOption(d, data, o), true);
+}
+
+/* ============ 交互 ============ */
+document.getElementById('prev').addEventListener('click', () => { cur = (cur + 6) % 7; render(cur); });
+document.getElementById('next').addEventListener('click', () => { cur = (cur + 1) % 7; render(cur); });
+document.getElementById('dayChips').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  cur = +b.dataset.i; render(cur);
+});
+
+/* ============ 初始化 ============ */
+tideChart = echarts.init(document.getElementById('tideChart'));
+windChart = echarts.init(document.getElementById('windChart'));
+render(0);
+window.addEventListener('resize', () => { tideChart.resize(); windChart.resize(); });
+</script>
+</body>
+</html>

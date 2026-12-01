@@ -1,5 +1,5 @@
-// Hex equivalents of daisyUI's `winter` theme tokens, plus a wind-speed ramp
-// with strong enough contrast to read on white cards.
+// Hex equivalents of daisyUI's `winter` theme tokens, plus color ramps for
+// wind-speed / wave-height magnitude (used by arrows and bars).
 export const chartColors = {
   primary: '#0069ff',
   secondary: '#463aa2',
@@ -10,11 +10,22 @@ export const chartColors = {
   error: '#e5484d',
 }
 
+// Wind speed (km/h) three-tier: green <20, yellow 20–40, red ≥40.
 export function windColor(speedKmh) {
-  if (speedKmh < 11) return '#38bdf8'
-  if (speedKmh < 20) return '#2dd4bf'
-  if (speedKmh < 30) return '#fbbf24'
-  if (speedKmh < 40) return '#fb923c'
-  if (speedKmh < 50) return '#ef4444'
-  return '#b91c1c'
+  if (speedKmh < 20) return '#22c55e'
+  if (speedKmh < 40) return '#eab308'
+  return '#ef4444'
+}
+
+// Opacity deepens with magnitude, so stronger wind reads darker.
+export function windShade(speedKmh) {
+  return Math.min(1, 0.55 + (speedKmh / 40) * 0.45)
+}
+
+export function waveColor() {
+  return '#3b82f6'
+}
+
+export function waveShade(heightM) {
+  return Math.min(1, 0.5 + (heightM / 2) * 0.5)
 }

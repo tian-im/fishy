@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>原型 C · 24h 时间轴 — FishWeather</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; background:#0b1220; }
+  .mono { font-variant-numeric: tabular-nums; }
+  .tl-label { font-size:7px; fill:#64748b; }
+</style>
+</head>
+<body class="text-slate-200">
+
+<div class="mx-auto max-w-md pb-16">
+
+  <!-- ===== 顶栏 ===== -->
+  <header class="sticky top-0 z-40 border-b border-slate-800 bg-[#0b1220]/90 backdrop-blur">
+    <div class="flex items-center justify-between px-4 py-3">
+      <div class="flex items-center gap-2">
+        <span class="text-xl">🎣</span>
+        <div class="leading-tight">
+          <div class="text-sm font-bold text-white">FishWeather</div>
+          <div class="text-[11px] text-slate-500">海钓天气 · 科学决策</div>
+        </div>
+      </div>
+      <div class="text-right leading-tight">
+        <div class="text-sm font-medium text-slate-200">厦门 · 近海</div>
+        <div class="text-[11px] text-slate-500">Xiamen Bay · 今天</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== 结论 Hero ===== -->
+  <section class="mx-3 mt-3 rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-800 to-slate-900 p-4 shadow-lg">
+    <div class="flex items-center justify-between">
+      <div>
+        <div class="text-[11px] uppercase tracking-wider text-slate-400">今日结论 · Today</div>
+        <div class="text-xl font-bold text-white">建议出钓 <span class="text-slate-400 text-sm font-normal">Go fishing</span></div>
+      </div>
+      <div class="text-right">
+        <div class="text-3xl font-bold text-emerald-400 mono">78</div>
+        <div class="text-[11px] text-slate-400">良好 Good</div>
+      </div>
+    </div>
+    <p class="mt-2 text-[12px] leading-relaxed text-slate-400">
+      晨昏双窗口 + 午后涨潮带饵 + 水温适宜；仅气压微降，留意锋面。
+    </p>
+  </section>
+
+  <!-- ===== 24h 时间轴 ===== -->
+  <section class="mx-3 mt-3 rounded-2xl border border-slate-800 bg-slate-900 p-4 shadow-lg">
+    <div class="mb-1 flex items-center justify-between">
+      <h2 class="text-sm font-bold text-white">今日时间轴 <span class="text-[11px] font-normal text-slate-500">24h Timeline</span></h2>
+      <span class="text-[11px] text-slate-500">关键因子对齐视图</span>
+    </div>
+
+    <svg viewBox="0 0 360 210" class="w-full">
+      <!-- 背景分栏 -->
+      <!-- 光线带 -->
+      <rect x="0" y="20" width="97" height="40" fill="#0f172a" rx="6"/>
+      <rect x="97" y="20" width="161" height="40" fill="#1e3a5f" />
+      <rect x="258" y="20" width="102" height="40" fill="#0f172a" rx="6"/>
+      <text x="6" y="30" class="tl-label">夜</text>
+      <text x="170" y="30" class="tl-label" fill="#7dd3fc">昼 Day</text>
+      <text x="265" y="30" class="tl-label">夜</text>
+      <!-- 日出日落 -->
+      <line x1="97" y1="16" x2="97" y2="196" stroke="#fbbf24" stroke-width="1" stroke-dasharray="3 3" opacity=".55"/>
+      <line x1="258" y1="16" x2="258" y2="196" stroke="#fb923c" stroke-width="1" stroke-dasharray="3 3" opacity=".55"/>
+      <text x="93" y="14" font-size="9">🌅 06:28</text>
+      <text x="256" y="14" font-size="9">🌇 17:12</text>
+
+      <!-- 咬钩窗口带 -->
+      <text x="6" y="78" class="tl-label" fill="#fbbf24">咬钩 BITE</text>
+      <rect x="92" y="70" width="30" height="22" rx="5" fill="#f59e0b" opacity=".9"/>
+      <text x="107" y="84" font-size="7" fill="#422006" text-anchor="middle" font-weight="bold">Major</text>
+      <rect x="265" y="70" width="30" height="22" rx="5" fill="#f59e0b" opacity=".9"/>
+      <text x="280" y="84" font-size="7" fill="#422006" text-anchor="middle" font-weight="bold">Major</text>
+      <rect x="5" y="75" width="15" height="14" rx="4" fill="#334155"/>
+      <text x="12.5" y="85" font-size="6.5" fill="#94a3b8" text-anchor="middle">M</text>
+      <rect x="187" y="75" width="15" height="14" rx="4" fill="#334155"/>
+      <text x="194.5" y="85" font-size="6.5" fill="#94a3b8" text-anchor="middle">M</text>
+
+      <!-- 潮汐带 -->
+      <text x="6" y="108" class="tl-label" fill="#38bdf8">潮汐 TIDE</text>
+      <path d="M0,160 L30,176 L60,165 L90,148 L120,136 L150,144 L180,158 L210,169 L240,172 L270,162 L300,144 L330,132 L360,148 L360,196 L0,196 Z" fill="rgba(56,189,248,.10)"/>
+      <polyline points="0,160 30,176 60,165 90,148 120,136 150,144 180,158 210,169 240,172 270,162 300,144 330,132 360,148"
+                fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="123" cy="136" r="3.5" fill="#34d399"/><text x="123" y="128" font-size="7" fill="#34d399" text-anchor="middle">H 08:14</text>
+      <circle cx="313" cy="132" r="3.5" fill="#34d399"/><text x="313" y="124" font-size="7" fill="#34d399" text-anchor="middle">H 20:52</text>
+      <circle cx="38" cy="176" r="3.5" fill="#fb7185"/><text x="38" y="192" font-size="7" fill="#fb7185" text-anchor="middle">L 02:31</text>
+      <circle cx="224" cy="171" r="3.5" fill="#fb7185"/><text x="224" y="192" font-size="7" fill="#fb7185" text-anchor="middle">L 14:58</text>
+
+      <!-- 现在线 -->
+      <line x1="210" y1="16" x2="210" y2="196" stroke="#e2e8f0" stroke-width="1.5" opacity=".8"/>
+      <rect x="198" y="196" width="24" height="12" rx="3" fill="#e2e8f0"/>
+      <text x="210" y="205" font-size="7" fill="#0b1220" text-anchor="middle" font-weight="bold">现在 14:00</text>
+    </svg>
+
+    <!-- 图例 -->
+    <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-400">
+      <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#f59e0b"></span>主窗口 Major</span>
+      <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#334155"></span>次窗口 Minor</span>
+      <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-full align-middle" style="background:#38bdf8"></span>潮位 Tide</span>
+      <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#1e3a5f"></span>白昼 Day</span>
+    </div>
+    <p class="mt-2 text-[11px] leading-snug text-slate-500">同一时间轴上对齐光线、咬钩窗口与潮位——直接回答"几点去、为什么"。</p>
+  </section>
+
+  <!-- ===== 因子摘要 (按重要性) ===== -->
+  <section class="mx-3 mt-3 rounded-2xl border border-slate-800 bg-slate-900 p-4 shadow-lg">
+    <h2 class="mb-2 text-sm font-bold text-white">因子摘要 <span class="text-[11px] font-normal text-slate-500">按重要性排序</span></h2>
+    <div class="divide-y divide-slate-800">
+      <div class="flex items-center justify-between py-2 text-[13px]">
+        <span class="flex items-center gap-2">
+          <span class="rank-badge bg-amber-500">1</span>
+          <span class="text-slate-200">光照 Light</span>
+        </span>
+        <span class="mono text-slate-300">🌓 42% · Major ×2</span>
+      </div>
+      <div class="flex items-center justify-between py-2 text-[13px]">
+        <span class="flex items-center gap-2">
+          <span class="rank-badge bg-sky-500">2</span>
+          <span class="text-slate-200">潮汐 Tide</span>
+        </span>
+        <span class="mono text-slate-300">涨潮中 · 0.4kn SE</span>
+      </div>
+      <div class="flex items-center justify-between py-2 text-[13px]">
+        <span class="flex items-center gap-2">
+          <span class="rank-badge bg-cyan-500">3</span>
+          <span class="text-slate-200">水温/溶氧</span>
+        </span>
+        <span class="mono text-slate-300">21.5°C · 6.8mg/L</span>
+      </div>
+      <div class="flex items-center justify-between py-2 text-[13px]">
+        <span class="flex items-center gap-2">
+          <span class="rank-badge bg-teal-500">4</span>
+          <span class="text-slate-200">风/浪 Wind</span>
+        </span>
+        <span class="mono text-slate-300">NE 12 · 0.9m 轻浪</span>
+      </div>
+      <div class="flex items-center justify-between py-2 text-[13px]">
+        <span class="flex items-center gap-2">
+          <span class="rank-badge bg-slate-500">5</span>
+          <span class="text-slate-200">气压 Pressure</span>
+        </span>
+        <span class="mono text-slate-300">1013 hPa <span class="text-rose-400">↓</span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 未来 7 天 ===== -->
+  <section class="mx-3 mt-3">
+    <h2 class="mb-2 text-sm font-bold text-white">未来 7 天 <span class="text-[11px] font-normal text-slate-500">7-day</span></h2>
+    <div class="flex gap-2 overflow-x-auto pb-1">
+      <div class="w-16 shrink-0 rounded-xl border border-sky-500/40 bg-slate-900 p-2 text-center">
+        <div class="text-[11px] text-slate-400">今天</div><div class="text-lg">⛅</div>
+        <div class="mono text-xs font-bold text-sky-400">78</div>
+      </div>
+      <div class="w-16 shrink-0 rounded-xl border border-slate-800 bg-slate-900 p-2 text-center">
+        <div class="text-[11px] text-slate-400">周二</div><div class="text-lg">🌤</div>
+        <div class="mono text-xs font-bold text-slate-400">64</div>
+      </div>
+      <div class="w-16 shrink-0 rounded-xl border border-slate-800 bg-slate-900 p-2 text-center">
+        <div class="text-[11px] text-slate-400">周三</div><div class="text-lg">🌧</div>
+        <div class="mono text-xs font-bold text-slate-400">52</div>
+      </div>
+      <div class="w-16 shrink-0 rounded-xl border border-slate-800 bg-slate-900 p-2 text-center">
+        <div class="text-[11px] text-slate-400">周四</div><div class="text-lg">☀️</div>
+        <div class="mono text-xs font-bold text-emerald-400">81</div>
+      </div>
+      <div class="w-16 shrink-0 rounded-xl border border-slate-800 bg-slate-900 p-2 text-center">
+        <div class="text-[11px] text-slate-400">周五</div><div class="text-lg">⛅</div>
+        <div class="mono text-xs font-bold text-slate-400">70</div>
+      </div>
+      <div class="w-16 shrink-0 rounded-xl border border-slate-800 bg-slate-900 p-2 text-center">
+        <div class="text-[11px] text-slate-400">周六</div><div class="text-lg">🌬</div>
+        <div class="mono text-xs font-bold text-rose-400">45</div>
+      </div>
+      <div class="w-16 shrink-0 rounded-xl border border-slate-800 bg-slate-900 p-2 text-center">
+        <div class="text-[11px] text-slate-400">周日</div><div class="text-lg">⛅</div>
+        <div class="mono text-xs font-bold text-slate-400">59</div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="mx-3 mt-6 text-center text-[11px] text-slate-600">
+    演示原型 Prototype C · 24h 时间轴 · 数据为 mock 演示用
+  </footer>
+</div>
+
+<style>
+  .rank-badge { width:1.15rem; height:1.15rem; border-radius:9999px; display:inline-flex; align-items:center; justify-content:center; font-size:.66rem; font-weight:700; color:#0b1220; }
+</style>
+</body>
+</html>

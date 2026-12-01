@@ -2,7 +2,7 @@
   <div class="card bg-base-100 shadow-sm">
     <div class="card-body p-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 class="text-base font-semibold text-base-content">🌊 Tide</h3>
+        <h3 class="text-base font-semibold text-base-content">② 潮汐与水流 <span class="ml-1 text-xs font-normal text-base-content/60">Tide &amp; Current</span></h3>
         <div class="flex flex-wrap gap-1.5">
           <span v-for="(tide, i) in highTides" :key="'h' + i" class="badge badge-success badge-sm">
             H {{ formatTime(tide.time) }} {{ formatHeight(tide.height) }}
@@ -12,8 +12,31 @@
           </span>
         </div>
       </div>
-      <div class="h-[200px]">
+      <div class="h-[220px]">
         <v-chart :option="chartOption" autoresize />
+      </div>
+
+      <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-content/60">
+        <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#0069ff"></span>潮高 Tide</span>
+        <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#14b8a6"></span>涌浪 Swell</span>
+        <span class="text-amber-500">🌅 日出</span>
+        <span class="text-orange-400">🌇 日落</span>
+        <span v-if="now" class="text-base-content/70">│ 现在</span>
+      </div>
+
+      <!-- 洋流 -->
+      <div class="mt-3 flex items-center gap-6 rounded-lg bg-base-200 px-3 py-2 text-sm">
+        <div class="flex flex-col gap-0.5">
+          <span class="text-[11px] uppercase text-base-content/50">Velocity 流速</span>
+          <span class="font-semibold text-base-content">{{ formattedVelocity }}</span>
+        </div>
+        <div class="flex flex-col gap-0.5">
+          <span class="text-[11px] uppercase text-base-content/50">Direction 流向</span>
+          <span class="flex items-center gap-1.5 font-semibold text-base-content">
+            <span class="inline-block text-lg" :style="{ transform: `rotate(${currentDirection}deg)`, color: '#0069ff' }">↑</span>
+            {{ directionText }}
+          </span>
+        </div>
       </div>
     </div>
   </div>
@@ -26,7 +49,7 @@ import { use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import { LineChart } from 'echarts/charts'
 import { GridComponent, TooltipComponent, MarkPointComponent, MarkLineComponent } from 'echarts/components'
-import { convertHeight, formatTime } from '../../utils/format.js'
+import { convertHeight, formatTime, degreesToCompass, convertWindSpeed } from '../../utils/format.js'
 import { useUnits } from '../../composables/useUnits.js'
 import { chartColors } from '../../utils/chartColors.js'
 
@@ -35,13 +58,17 @@ use([CanvasRenderer, LineChart, GridComponent, TooltipComponent, MarkPointCompon
 const props = defineProps({
   times: { type: Array, default: () => [] },
   heights: { type: Array, default: () => [] },
+  swellHeights: { type: Array, default: () => [] },
   highTides: { type: Array, default: () => [] },
   lowTides: { type: Array, default: () => [] },
   sunrise: String,
-  sunset: String
+  sunset: String,
+  now: { type: Number, default: null },
+  currentVelocity: { type: Number, default: null },
+  currentDirection: { type: Number, default: null }
 })
 
-const { heightUnit } = useUnits()
+const { heightUnit, windUnit } = useUnits()
 
 function formatHeight(value) {
   const converted = convertHeight(value, heightUnit.value)
@@ -49,93 +76,136 @@ function formatHeight(value) {
   return `${converted.toFixed(1)}${unit}`
 }
 
-const chartOption = computed(() => {
-  const timeLabels = props.times.map(t => {
-    const date = new Date(t)
-    return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })
-  })
+function toMs(t) {
+  return t ? new Date(t).getTime() : null
+}
 
-  const convertedHeights = props.heights.map(h => convertHeight(h, heightUnit.value))
+function fmtHM(ms) {
+  const d = new Date(ms)
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+
+const chartOption = computed(() => {
+  const ts = props.times.map(toMs)
   const unit = heightUnit.value === 'm' ? 'm' : 'ft'
+  const convertedHeights = props.heights.map(h => convertHeight(h, heightUnit.value))
+  const convertedSwells = props.swellHeights.map(h => convertHeight(h, heightUnit.value))
 
   const markPoints = [
     ...props.highTides.map(tide => ({
       name: 'H',
-      coord: [
-        props.times.indexOf(tide.time),
-        convertHeight(tide.height, heightUnit.value)
-      ],
-      value: formatHeight(tide.height),
+      coord: [toMs(tide.time), convertHeight(tide.height, heightUnit.value)],
+      value: 'H',
       symbol: 'pin',
-      symbolSize: 40,
-      itemStyle: { color: chartColors.success }
+      symbolSize: 32,
+      itemStyle: { color: chartColors.success },
+      label: { fontSize: 9, color: '#fff' }
     })),
     ...props.lowTides.map(tide => ({
       name: 'L',
-      coord: [
-        props.times.indexOf(tide.time),
-        convertHeight(tide.height, heightUnit.value)
-      ],
-      value: formatHeight(tide.height),
+      coord: [toMs(tide.time), convertHeight(tide.height, heightUnit.value)],
+      value: 'L',
       symbol: 'pin',
-      symbolSize: 40,
-      itemStyle: { color: chartColors.error }
+      symbolSize: 32,
+      itemStyle: { color: chartColors.error },
+      label: { fontSize: 9, color: '#fff' }
     }))
   ]
 
-  const markLines = []
-  if (props.sunrise) {
-    const sunriseTime = new Date(props.sunrise).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })
-    const idx = timeLabels.indexOf(sunriseTime)
-    if (idx >= 0) {
-      markLines.push({ xAxis: idx, label: { formatter: '🌅', position: 'start' }, lineStyle: { color: chartColors.warning, type: 'dashed' } })
-    }
+  const markLineData = []
+  if (toMs(props.sunrise)) {
+    markLineData.push({ xAxis: toMs(props.sunrise), lineStyle: { color: '#f59e0b', type: 'dashed', width: 1 }, label: { formatter: '🌅', position: 'insideEndTop', fontSize: 10 } })
   }
-  if (props.sunset) {
-    const sunsetTime = new Date(props.sunset).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })
-    const idx = timeLabels.indexOf(sunsetTime)
-    if (idx >= 0) {
-      markLines.push({ xAxis: idx, label: { formatter: '🌇', position: 'start' }, lineStyle: { color: '#fb923c', type: 'dashed' } })
-    }
+  if (toMs(props.sunset)) {
+    markLineData.push({ xAxis: toMs(props.sunset), lineStyle: { color: '#fb923c', type: 'dashed', width: 1 }, label: { formatter: '🌇', position: 'insideEndTop', fontSize: 10 } })
+  }
+  if (props.now) {
+    markLineData.push({ xAxis: props.now, lineStyle: { color: '#021431', type: 'solid', width: 1.5 }, label: { formatter: '现在', position: 'insideEndTop', fontSize: 9, color: '#021431' } })
   }
 
   return {
-    grid: { left: 50, right: 20, top: 30, bottom: 30 },
+    grid: { left: 46, right: 46, top: 30, bottom: 26 },
     tooltip: {
       trigger: 'axis',
       formatter: (params) => {
         const p = params[0]
-        return `${p.name}<br/>Height: ${p.value.toFixed(2)}${unit}`
+        const t = Array.isArray(p.value) ? fmtHM(p.value[0]) : ''
+        let s = `<b>${t}</b>`
+        params.forEach(pp => {
+          const v = Array.isArray(pp.value) ? pp.value[1] : pp.value
+          s += `<br/>${pp.marker}${pp.seriesName}: ${(+v).toFixed(2)}${unit}`
+        })
+        return s
       }
     },
     xAxis: {
-      type: 'category',
-      data: timeLabels,
-      axisLabel: { fontSize: 10, interval: 3 }
+      type: 'time',
+      min: ts.length ? ts[0] : undefined,
+      max: ts.length ? ts[ts.length - 1] : undefined,
+      axisLabel: { formatter: (v) => fmtHM(v), hideOverlap: true },
+      axisLine: { lineStyle: { color: '#cbd5e1' } },
+      axisTick: { show: false }
     },
-    yAxis: {
-      type: 'value',
-      name: `Height (${unit})`,
-      nameTextStyle: { fontSize: 10 }
-    },
-    series: [{
-      type: 'line',
-      smooth: true,
-      data: convertedHeights,
-      lineStyle: { color: chartColors.primary, width: 2 },
-      areaStyle: {
-        color: {
-          type: 'linear',
-          x: 0, y: 0, x2: 0, y2: 1,
-          colorStops: [
-            { offset: 0, color: 'rgba(0, 105, 255, 0.3)' },
-            { offset: 1, color: 'rgba(0, 105, 255, 0.05)' }
-          ]
-        }
+    yAxis: [
+      {
+        type: 'value',
+        name: `潮高 ${unit}`,
+        nameTextStyle: { fontSize: 10 },
+        axisLabel: { fontSize: 9 },
+        splitLine: { lineStyle: { color: '#eef2f7' } }
       },
-      markPoint: { data: markPoints },
-      markLine: { data: markLines, silent: true }
-    }]
+      {
+        type: 'value',
+        name: `涌浪 ${unit}`,
+        position: 'right',
+        nameTextStyle: { fontSize: 10 },
+        axisLabel: { fontSize: 9 },
+        splitLine: { show: false }
+      }
+    ],
+    series: [
+      {
+        name: '潮高 Tide',
+        type: 'line',
+        yAxisIndex: 0,
+        smooth: true,
+        showSymbol: false,
+        data: convertedHeights.map((v, i) => [ts[i], +v.toFixed(2)]),
+        lineStyle: { color: chartColors.primary, width: 2 },
+        areaStyle: {
+          color: {
+            type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
+            colorStops: [
+              { offset: 0, color: 'rgba(0, 105, 255, 0.22)' },
+              { offset: 1, color: 'rgba(0, 105, 255, 0.02)' }
+            ]
+          }
+        },
+        markPoint: { data: markPoints },
+        markLine: { symbol: 'none', silent: true, data: markLineData }
+      },
+      {
+        name: '涌浪 Swell',
+        type: 'line',
+        yAxisIndex: 1,
+        smooth: true,
+        showSymbol: false,
+        data: convertedSwells.map((v, i) => [ts[i], +v.toFixed(2)]),
+        lineStyle: { color: '#14b8a6', width: 1.5, type: 'dashed' }
+      }
+    ]
   }
+})
+
+const formattedVelocity = computed(() => {
+  if (props.currentVelocity === null || props.currentVelocity === undefined) return '—'
+  const converted = convertWindSpeed(props.currentVelocity, windUnit.value)
+  const unit = windUnit.value === 'kn' ? 'kn' : windUnit.value === 'ms' ? 'm/s' : 'km/h'
+  return `${converted.toFixed(1)} ${unit}`
+})
+
+const directionText = computed(() => {
+  if (props.currentDirection === null || props.currentDirection === undefined) return '—'
+  return degreesToCompass(props.currentDirection)
 })
 </script>

@@ -1,14 +1,19 @@
 <template>
   <div class="p-4">
-    <div class="mb-4">
-      <h2 class="mb-2 text-xl text-base-content">{{ formattedDate }}</h2>
-      <div class="flex flex-wrap gap-2">
-        <span class="badge badge-primary badge-sm">{{ weatherEmoji }} {{ weatherDesc }}</span>
-        <span class="badge badge-outline badge-primary badge-sm">🌡 {{ formattedSeaTemp }}</span>
-      </div>
-    </div>
+    <h2 class="mb-3 text-lg font-semibold text-base-content">{{ formattedDate }}</h2>
 
-    <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-3">
+      <VerdictSection
+        :score="rating.score"
+        :verdict="rating.label"
+        :factors="rating.factors"
+        :weatherEmoji="weatherEmoji"
+        :weatherDesc="weatherDesc"
+        :tempMax="dayWeather?.tempMax"
+        :tempMin="dayWeather?.tempMin"
+        :precipitation="dayWeather?.precipitation ?? 0"
+      />
+
       <BiteTimesSection
         :majors="biteTimes.majors"
         :minors="biteTimes.minors"
@@ -23,32 +28,32 @@
       <TideChart
         :times="tideData.times"
         :heights="tideData.heights"
+        :swellHeights="marineHourly?.swellHeight || []"
         :highTides="tideData.highTides"
         :lowTides="tideData.lowTides"
         :sunrise="dayWeather?.sunrise"
         :sunset="dayWeather?.sunset"
+        :now="now"
+        :currentVelocity="avgCurrentVelocity"
+        :currentDirection="avgCurrentDirection"
       />
 
-      <WindChart
+      <WaterTempSection
+        :seaTemp="marineSummary?.seaTemp"
+        :seaTempTrend="seaTempTrend"
+      />
+
+      <WindWaveChart
         :times="weatherHourly?.time || []"
         :windSpeeds="weatherHourly?.windSpeed || []"
-        :windGusts="weatherHourly?.windGusts || []"
         :windDirections="weatherHourly?.windDirection || []"
-        :temperatures="weatherHourly?.temperature || []"
-        :pressures="weatherHourly?.pressure || []"
-      />
-
-      <WaveChart
-        :times="marineHourly?.time || []"
         :waveHeights="marineHourly?.waveHeight || []"
-        :swellHeights="marineHourly?.swellHeight || []"
-        :swellDirections="marineHourly?.swellDirection || []"
+        :waveDirections="marineHourly?.waveDirection || []"
         :swellPeriods="marineHourly?.swellPeriod || []"
-      />
-
-      <CurrentSection
-        :velocity="avgCurrentVelocity"
-        :direction="avgCurrentDirection"
+        :pressures="weatherHourly?.pressure || []"
+        :sunrise="dayWeather?.sunrise"
+        :sunset="dayWeather?.sunset"
+        :now="now"
       />
 
       <HourlyTable
@@ -62,16 +67,16 @@
 <script setup>
 import { computed } from 'vue'
 import TideChart from './charts/TideChart.vue'
-import WaveChart from './charts/WaveChart.vue'
-import WindChart from './charts/WindChart.vue'
-import CurrentSection from './CurrentSection.vue'
+import WindWaveChart from './charts/WindWaveChart.vue'
+import VerdictSection from './VerdictSection.vue'
+import WaterTempSection from './WaterTempSection.vue'
 import BiteTimesSection from './BiteTimesSection.vue'
 import HourlyTable from './HourlyTable.vue'
 import { getWmoInfo } from '../utils/wmoCodes.js'
-import { convertTemperature } from '../utils/format.js'
-import { useUnits } from '../composables/useUnits.js'
 
 const props = defineProps({
+  rating: { type: Object, default: () => ({ score: 0, label: '', factors: { light: 50, tide: 50, temp: 50, windWave: 50, pressure: 50 } }) },
+  now: { type: Number, default: null },
   dayWeather: Object,
   marineHourly: Object,
   weatherHourly: Object,
@@ -80,33 +85,35 @@ const props = defineProps({
   marineSummary: Object
 })
 
-const { tempUnit } = useUnits()
-
 const formattedDate = computed(() => {
   if (!props.dayWeather?.date) return ''
   const date = new Date(props.dayWeather.date)
-  return date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+  return date.toLocaleDateString('zh-CN', { weekday: 'long', month: 'long', day: 'numeric' })
+})
+
+const weatherCode = computed(() => {
+  const codes = props.dayWeather?.weatherCode || []
+  if (!codes.length) return null
+  return Math.round(codes.reduce((a, b) => a + (b || 0), 0) / codes.length)
 })
 
 const weatherEmoji = computed(() => {
-  if (!props.dayWeather?.weatherCode) return ''
-  const codes = props.dayWeather.weatherCode || []
-  const avgCode = codes.length ? codes.reduce((a, b) => a + (b || 0), 0) / codes.length : 0
-  return getWmoInfo(Math.round(avgCode)).emoji
+  if (weatherCode.value === null) return '❓'
+  return getWmoInfo(weatherCode.value).emoji
 })
 
 const weatherDesc = computed(() => {
-  if (!props.dayWeather?.weatherCode) return ''
-  const codes = props.dayWeather.weatherCode || []
-  const avgCode = codes.length ? codes.reduce((a, b) => a + (b || 0), 0) / codes.length : 0
-  return getWmoInfo(Math.round(avgCode)).description
+  if (weatherCode.value === null) return '—'
+  return getWmoInfo(weatherCode.value).description
 })
 
-const formattedSeaTemp = computed(() => {
-  if (!props.marineSummary?.seaTemp) return '—'
-  const converted = convertTemperature(props.marineSummary.seaTemp, tempUnit.value)
-  const unit = tempUnit.value === 'c' ? '°C' : '°F'
-  return `${Math.round(converted)}${unit}`
+const seaTempTrend = computed(() => {
+  const temps = (props.marineHourly?.seaTemp || []).filter(t => t !== null)
+  if (temps.length < 2) return 'stable'
+  const diff = temps[temps.length - 1] - temps[0]
+  if (diff > 0.5) return 'rising'
+  if (diff < -0.5) return 'falling'
+  return 'stable'
 })
 
 const avgCurrentVelocity = computed(() => {

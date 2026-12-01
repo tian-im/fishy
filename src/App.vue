@@ -15,7 +15,7 @@ const { location } = useLocation()
 const { weatherData, fetchWeather, getDayData, getPressureTrend } = useWeather()
 const { marineData, fetchMarine, getDayMarineData, getTideData, getDaySummary } = useMarine()
 const { calculateBiteTimes } = useBiteTimes()
-const { calculateRating } = useFishingRating()
+const { calculateRating, calculateRatingFactors, ratingToLabel } = useFishingRating()
 const { windUnit, tempUnit, heightUnit } = useUnits()
 
 const selectedDay = ref(0)
@@ -105,6 +105,34 @@ const currentMarineSummary = computed(() => {
   return getDaySummary(selectedDay.value)
 })
 
+const VERDICT_ZH = {
+  Excellent: '很适合出钓',
+  Good: '建议出钓',
+  Fair: '一般',
+  Poor: '谨慎',
+  Bad: '不建议'
+}
+
+const currentRating = computed(() => {
+  const weatherDay = currentDayWeather.value
+  const marineSummary = currentMarineSummary.value
+  const biteTimes = currentBiteTimes.value
+  const pressureTrend = getPressureTrend(selectedDay.value)
+  const heights = (currentTideData.value?.heights || []).filter(h => h !== null)
+  const tideRange = heights.length ? Math.max(...heights) - Math.min(...heights) : null
+
+  const score = calculateRating(weatherDay, marineSummary, biteTimes, pressureTrend)
+  const factors = calculateRatingFactors(weatherDay, marineSummary, biteTimes, pressureTrend, tideRange)
+  return {
+    score,
+    label: VERDICT_ZH[ratingToLabel(score)] || ratingToLabel(score),
+    factors
+  }
+})
+
+// "现在"竖线仅对今天有意义，其余日期隐藏。
+const nowLine = computed(() => (selectedDay.value === 0 ? Date.now() : null))
+
 watch(() => [location.value.lat, location.value.lng], () => {
   selectedDay.value = 0
   loadData()
@@ -141,6 +169,8 @@ onMounted(() => {
       />
 
       <DetailPanel
+        :rating="currentRating"
+        :now="nowLine"
         :dayWeather="currentDayWeather"
         :marineHourly="currentMarineHourly"
         :weatherHourly="currentWeatherHourly"

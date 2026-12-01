@@ -2,7 +2,7 @@
   <div class="card bg-base-100 shadow-sm">
     <div class="card-body p-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 class="text-base font-semibold text-base-content">🐟 Bite Times</h3>
+        <h3 class="text-base font-semibold text-base-content">① 光照与昼夜节律 <span class="ml-1 text-xs font-normal text-base-content/60">Light &amp; Rhythm</span></h3>
         <div class="flex items-center gap-1.5">
           <span class="text-xl">{{ moonPhaseEmoji }}</span>
           <span class="text-xs text-base-content/60">{{ moonPhaseName }} · {{ Math.round(moonIllumination * 100) }}%</span>
