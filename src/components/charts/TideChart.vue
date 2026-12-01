@@ -174,6 +174,7 @@ const chartOption = computed(() => {
         smooth: true,
         showSymbol: false,
         data: convertedHeights.map((v, i) => [ts[i], +v.toFixed(2)]),
+        itemStyle: { color: chartColors.primary },
         lineStyle: { color: chartColors.primary, width: 2 },
         areaStyle: {
           color: {
@@ -194,6 +195,7 @@ const chartOption = computed(() => {
         smooth: true,
         showSymbol: false,
         data: convertedSwells.map((v, i) => [ts[i], +v.toFixed(2)]),
+        itemStyle: { color: '#14b8a6' },
         lineStyle: { color: '#14b8a6', width: 1.5, type: 'dashed' }
       }
     ]

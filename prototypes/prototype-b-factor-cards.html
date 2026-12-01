@@ -243,6 +243,7 @@ function tideOption(d, data, o) {
       {
         name: '潮高 Tide', type: 'line', smooth: true, showSymbol: false, yAxisIndex: 0,
         data: data.tide.map((v, i) => [data.ts[i], +v.toFixed(2)]),
+        itemStyle: { color: '#0ea5e9' },
         lineStyle: { color: '#0ea5e9', width: 2 },
         areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: 'rgba(14,165,233,.25)' }, { offset: 1, color: 'rgba(14,165,233,.02)' }] } },
         markPoint: { data: markPoints },
@@ -251,6 +252,7 @@ function tideOption(d, data, o) {
       {
         name: '涌浪 Swell', type: 'line', smooth: true, showSymbol: false, yAxisIndex: 1,
         data: data.swell.map((v, i) => [data.ts[i], +v.toFixed(2)]),
+        itemStyle: { color: '#14b8a6' },
         lineStyle: { color: '#14b8a6', width: 1.5, type: 'dashed' },
       },
     ],
@@ -269,7 +271,7 @@ function arrowSeries(xIdx, yIdx, name, rows, styleFn, step) {
     if (row[1] != null && row[2] != null) sampled.push(row);
   }
   return {
-    name, type: 'scatter', xAxisIndex: xIdx, yAxisIndex: yIdx, symbol: 'path://M0,-10 L5,-3 L2,-3 L2,10 L-2,10 L-2,-3 L-5,-3 Z', symbolSize: 22, tooltip: { show: false },
+    name, type: 'scatter', xAxisIndex: xIdx, yAxisIndex: yIdx, symbol: 'path://M0,-10 L5,-3 L2,-3 L2,10 L-2,10 L-2,-3 L-5,-3 Z', symbolSize: 22, z: 20, tooltip: { show: false },
     data: sampled.map(([t, mag, dir, raw]) => {
       const style = styleFn(raw);
       return {
@@ -309,13 +311,13 @@ function windOption(d, data, o) {
       { gridIndex: 2, type: 'value', name: '周期 s', min: 0, max: 14, nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { lineStyle: { color: '#eef2f7' } } },
     ],
     series: [
-      { name: '风速', type: 'line', xAxisIndex: 0, yAxisIndex: 0, smooth: true, showSymbol: false, lineStyle: { color: '#3b82f6', width: 2 }, data: data.wind.map((v, i) => [data.ts[i], +v.toFixed(1)]), markLine: mk(true) },
-      { name: '阵风', type: 'line', xAxisIndex: 0, yAxisIndex: 0, smooth: true, showSymbol: false, lineStyle: { color: '#111827', width: 1.2, type: 'dashed' }, data: data.gust.map((v, i) => [data.ts[i], +v.toFixed(1)]) },
-      { name: '气压', type: 'line', xAxisIndex: 0, yAxisIndex: 1, smooth: true, showSymbol: false, lineStyle: { color: '#eab308', width: 1.5 }, data: data.pres.map((v, i) => [data.ts[i], +v.toFixed(1)]) },
+      { name: '风速', type: 'line', xAxisIndex: 0, yAxisIndex: 0, smooth: true, showSymbol: false, itemStyle: { color: '#3b82f6' }, lineStyle: { color: '#3b82f6', width: 2 }, data: data.wind.map((v, i) => [data.ts[i], +v.toFixed(1)]), markLine: mk(true) },
+      { name: '阵风', type: 'line', xAxisIndex: 0, yAxisIndex: 0, smooth: true, showSymbol: false, itemStyle: { color: '#111827' }, lineStyle: { color: '#111827', width: 1.2, type: 'dashed' }, data: data.gust.map((v, i) => [data.ts[i], +v.toFixed(1)]) },
+      { name: '气压', type: 'line', xAxisIndex: 0, yAxisIndex: 1, smooth: true, showSymbol: false, itemStyle: { color: '#eab308' }, lineStyle: { color: '#eab308', width: 1.5 }, data: data.pres.map((v, i) => [data.ts[i], +v.toFixed(1)]) },
       arrowSeries(0, 0, '风向', windRows, windArrowStyle, 4),
-      { name: '浪高', type: 'line', xAxisIndex: 1, yAxisIndex: 2, smooth: true, showSymbol: false, lineStyle: { color: '#3b82f6', width: 2 }, areaStyle: { color: 'rgba(59,130,246,.10)' }, data: data.wave.map((v, i) => [data.ts[i], +v.toFixed(2)]), markLine: mk(false) },
+      { name: '浪高', type: 'line', xAxisIndex: 1, yAxisIndex: 2, smooth: true, showSymbol: false, itemStyle: { color: '#3b82f6' }, lineStyle: { color: '#3b82f6', width: 2 }, areaStyle: { color: 'rgba(59,130,246,.10)' }, data: data.wave.map((v, i) => [data.ts[i], +v.toFixed(2)]), markLine: mk(false) },
       arrowSeries(1, 2, '浪向', waveRows, waveArrowStyle, 4),
-      { name: '涌浪周期 Period', type: 'line', xAxisIndex: 2, yAxisIndex: 3, smooth: true, showSymbol: false, lineStyle: { color: '#6366f1', width: 1.5 }, areaStyle: { color: 'rgba(99,102,241,.10)' }, data: data.period.map((v, i) => [data.ts[i], +v.toFixed(1)]), markLine: mk(false) },
+      { name: '涌浪周期 Period', type: 'line', xAxisIndex: 2, yAxisIndex: 3, smooth: true, showSymbol: false, itemStyle: { color: '#6366f1' }, lineStyle: { color: '#6366f1', width: 1.5 }, areaStyle: { color: 'rgba(99,102,241,.10)' }, data: data.period.map((v, i) => [data.ts[i], +v.toFixed(1)]), markLine: mk(false) },
     ],
   };
 }
