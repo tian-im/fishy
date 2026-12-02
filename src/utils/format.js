@@ -57,3 +57,9 @@ export function getUnitSymbol(unit) {
   }
   return symbols[unit] || {}
 }
+
+// Round an axis tick value to at most 2 decimals, dropping trailing zeros.
+export function formatAxisNumber(value) {
+  if (value == null || !Number.isFinite(value)) return ''
+  return +value.toFixed(2)
+}

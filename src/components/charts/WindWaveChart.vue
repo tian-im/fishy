@@ -38,7 +38,7 @@ import { use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import { LineChart, ScatterChart } from 'echarts/charts'
 import { GridComponent, TooltipComponent, AxisPointerComponent, MarkLineComponent, MarkAreaComponent } from 'echarts/components'
-import { convertWindSpeed, convertHeight } from '../../utils/format.js'
+import { convertWindSpeed, convertHeight, formatAxisNumber } from '../../utils/format.js'
 import { useUnits } from '../../composables/useUnits.js'
 import { windArrowStyle, waveArrowStyle, skyBands, sunMarkLine } from '../../utils/chartColors.js'
 
@@ -178,10 +178,10 @@ const chartOption = computed(() => {
     ],
     xAxis: [timeAxis(0, false), timeAxis(1, true)],
     yAxis: [
-      { gridIndex: 0, type: 'value', name: `风速 ${windUnitLabel}`, min: 0, max: Math.ceil(maxWind), nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { lineStyle: { color: '#eef2f7' } } },
-      { gridIndex: 0, type: 'value', name: '气压 hPa', min: pmin, max: pmax, position: 'right', nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { show: false } },
-      { gridIndex: 1, type: 'value', name: `浪高 ${heightUnitLabel}`, min: 0, max: Math.ceil(maxWave * 10) / 10, nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { lineStyle: { color: '#eef2f7' } } },
-      { gridIndex: 1, type: 'value', name: '周期 s', min: 0, position: 'right', nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8' }, splitLine: { show: false } }
+      { gridIndex: 0, type: 'value', name: `风速 ${windUnitLabel}`, min: 0, max: Math.ceil(maxWind), nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8', formatter: formatAxisNumber }, splitLine: { lineStyle: { color: '#eef2f7' } } },
+      { gridIndex: 0, type: 'value', name: '气压 hPa', min: pmin, max: pmax, position: 'right', nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8', formatter: formatAxisNumber }, splitLine: { show: false } },
+      { gridIndex: 1, type: 'value', name: `浪高 ${heightUnitLabel}`, min: 0, max: Math.ceil(maxWave * 10) / 10, nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8', formatter: formatAxisNumber }, splitLine: { lineStyle: { color: '#eef2f7' } } },
+      { gridIndex: 1, type: 'value', name: '周期 s', min: 0, position: 'right', nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8', formatter: formatAxisNumber }, splitLine: { show: false } }
     ],
     series: [
       { name: '风速', type: 'line', xAxisIndex: 0, yAxisIndex: 0, smooth: true, showSymbol: false, symbol: 'path://M0,-10 L5,-3 L2,-3 L2,10 L-2,10 L-2,-3 L-5,-3 Z', symbolSize: 12, itemStyle: { color: '#3b82f6' }, lineStyle: { color: '#3b82f6', width: 2 }, data: props.windSpeeds.map((w, i) => [ts[i], w == null ? null : +convertedWind[i].toFixed(1)]), markLine: buildMarkline(true), markArea: markArea(Math.ceil(maxWind)) },

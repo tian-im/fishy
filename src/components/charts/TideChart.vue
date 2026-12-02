@@ -54,7 +54,7 @@ import { use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import { LineChart } from 'echarts/charts'
 import { GridComponent, TooltipComponent, AxisPointerComponent, MarkPointComponent, MarkLineComponent, MarkAreaComponent } from 'echarts/components'
-import { convertHeight, formatTime, degreesToCompass, convertWindSpeed } from '../../utils/format.js'
+import { convertHeight, formatTime, degreesToCompass, convertWindSpeed, formatAxisNumber } from '../../utils/format.js'
 import { useUnits } from '../../composables/useUnits.js'
 import { chartColors, skyBands, sunMarkLine } from '../../utils/chartColors.js'
 
@@ -178,7 +178,7 @@ const chartOption = computed(() => {
         min: yMin,
         max: yMax,
         nameTextStyle: { fontSize: 10 },
-        axisLabel: { fontSize: 9 },
+        axisLabel: { fontSize: 9, formatter: formatAxisNumber },
         splitLine: { lineStyle: { color: '#eef2f7' } }
       },
       {
@@ -186,7 +186,7 @@ const chartOption = computed(() => {
         name: `涌浪 ${unit}`,
         position: 'right',
         nameTextStyle: { fontSize: 10 },
-        axisLabel: { fontSize: 9 },
+        axisLabel: { fontSize: 9, formatter: formatAxisNumber },
         splitLine: { show: false }
       }
     ],
