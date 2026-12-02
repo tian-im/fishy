@@ -7,15 +7,18 @@ import UnitToggle from './components/UnitToggle.vue'
 import { useLocation } from './composables/useLocation.js'
 import { useWeather } from './composables/useWeather.js'
 import { useMarine } from './composables/useMarine.js'
+import { useTides } from './composables/useTides.js'
 import { useBiteTimes } from './composables/useBiteTimes.js'
 import { useFishingRating } from './composables/useFishingRating.js'
 import { useUnits } from './composables/useUnits.js'
+import { sunTimesLocal } from './utils/solunar.js'
 
 const { location } = useLocation()
 const { weatherData, fetchWeather, getDayData, getPressureTrend } = useWeather()
-const { marineData, fetchMarine, getDayMarineData, getTideData, getDaySummary } = useMarine()
+const { marineData, fetchMarine, getDayMarineData, getDaySummary } = useMarine()
+const { fetchTides, getDayTideData } = useTides()
 const { calculateBiteTimes } = useBiteTimes()
-const { calculateRating } = useFishingRating()
+const { calculateRating, ratingToLabel } = useFishingRating()
 const { windUnit, tempUnit, heightUnit } = useUnits()
 
 const selectedDay = ref(0)
@@ -44,6 +47,9 @@ async function loadData() {
       fetchWeather(location.value.lat, location.value.lng),
       fetchMarine(location.value.lat, location.value.lng)
     ])
+    // Tide needs the location timezone, available only after weather resolves.
+    const timezone = weatherData.value?.timezone || 'UTC'
+    await fetchTides(location.value.lat, location.value.lng, timezone)
   } finally {
     isLoading.value = false
   }
@@ -92,7 +98,7 @@ const currentWeatherHourly = computed(() => {
 })
 
 const currentTideData = computed(() => {
-  return getTideData(selectedDay.value)
+  return getDayTideData(selectedDay.value)
 })
 
 const currentBiteTimes = computed(() => {
@@ -104,6 +110,37 @@ const currentBiteTimes = computed(() => {
 const currentMarineSummary = computed(() => {
   return getDaySummary(selectedDay.value)
 })
+
+// 晨昏时刻（dawn=第一道光，dusk=最后一缕光），用于图表昼夜背景。
+const currentSunTimes = computed(() => {
+  const date = currentDayWeather.value?.date
+  if (!date) return { dawn: null, sunrise: null, sunset: null, dusk: null }
+  return sunTimesLocal(date, location.value.lat, location.value.lng, weatherData.value?.timezone || 'UTC')
+})
+
+const VERDICT_ZH = {
+  Excellent: '很适合出钓',
+  Good: '建议出钓',
+  Fair: '一般',
+  Poor: '谨慎',
+  Bad: '不建议'
+}
+
+const currentRating = computed(() => {
+  const weatherDay = currentDayWeather.value
+  const marineSummary = currentMarineSummary.value
+  const biteTimes = currentBiteTimes.value
+  const pressureTrend = getPressureTrend(selectedDay.value)
+
+  const score = calculateRating(weatherDay, marineSummary, biteTimes, pressureTrend)
+  return {
+    score,
+    label: VERDICT_ZH[ratingToLabel(score)] || ratingToLabel(score)
+  }
+})
+
+// "现在"竖线仅对今天有意义，其余日期隐藏。
+const nowLine = computed(() => (selectedDay.value === 0 ? Date.now() : null))
 
 watch(() => [location.value.lat, location.value.lng], () => {
   selectedDay.value = 0
@@ -141,12 +178,15 @@ onMounted(() => {
       />
 
       <DetailPanel
+        :rating="currentRating"
+        :now="nowLine"
         :dayWeather="currentDayWeather"
         :marineHourly="currentMarineHourly"
         :weatherHourly="currentWeatherHourly"
         :tideData="currentTideData"
         :biteTimes="currentBiteTimes"
         :marineSummary="currentMarineSummary"
+        :sunTimes="currentSunTimes"
       />
     </template>
   </div>

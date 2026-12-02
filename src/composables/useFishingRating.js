@@ -57,8 +57,66 @@ export function useFishingRating() {
     return 'Bad'
   }
 
+  // Decomposes the same inputs into five factor sub-scores (0–100) for the
+  // "explainable" verdict, ordered by scientific importance: light, tide,
+  // water temp, wind/wave, then pressure (an indirect signal, weighted last).
+  function calculateRatingFactors(dayData, marineSummary, biteTimes, pressureTrend, tideRange) {
+    const clamp = (v) => Math.min(100, Math.max(0, Math.round(v)))
+
+    // 光照：solunar 质量已含月相/昼夜/晨昏，直接作为光线因子。
+    const light = clamp(biteTimes?.quality ?? 50)
+
+    // 潮汐：中等潮差带来较适中的潮流窗口，过小无流、过大冲刷。
+    let tide = 50
+    if (tideRange != null) {
+      if (tideRange < 1) tide = 35
+      else if (tideRange < 2) tide = 60
+      else if (tideRange < 4) tide = 82
+      else tide = 55
+    }
+
+    // 水温：多数近海鱼种最适 18–24°C。
+    let temp = 50
+    if (marineSummary?.seaTemp != null) {
+      const t = marineSummary.seaTemp
+      if (t >= 18 && t <= 24) temp = 90
+      else if (t >= 15 && t <= 27) temp = 68
+      else temp = 45
+    }
+
+    // 风浪：风速与浪高通过水体扰动起作用。
+    let windWave = 60
+    if (dayData?.hourly) {
+      const winds = dayData.hourly.windSpeed.filter((w) => w != null)
+      const avgWind = winds.length ? winds.reduce((a, b) => a + b, 0) / winds.length : 0
+      if (avgWind < 10) windWave += 20
+      else if (avgWind < 15) windWave += 10
+      else if (avgWind < 20) windWave -= 5
+      else windWave -= 20
+    }
+    if (marineSummary?.maxWaveHeight != null) {
+      if (marineSummary.maxWaveHeight < 1.5) windWave += 10
+      else if (marineSummary.maxWaveHeight >= 2.5) windWave -= 20
+    }
+
+    // 气压：趋势仅作间接信号。
+    let pressure = 50
+    if (pressureTrend === 'falling') pressure = 72
+    else if (pressureTrend === 'stable') pressure = 55
+    else pressure = 38
+
+    return {
+      light: clamp(light),
+      tide: clamp(tide),
+      temp: clamp(temp),
+      windWave: clamp(windWave),
+      pressure: clamp(pressure)
+    }
+  }
+
   return {
     calculateRating,
+    calculateRatingFactors,
     ratingToStars,
     ratingToLabel
   }
