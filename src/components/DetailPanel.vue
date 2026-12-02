@@ -42,8 +42,10 @@
         :swellHeights="marineHourly?.swellHeight || []"
         :highTides="tideData.highTides"
         :lowTides="tideData.lowTides"
-        :sunrise="dayWeather?.sunrise"
-        :sunset="dayWeather?.sunset"
+        :sunrise="sunTimes?.sunrise"
+        :sunset="sunTimes?.sunset"
+        :dawn="sunTimes?.dawn"
+        :dusk="sunTimes?.dusk"
         :now="now"
         :currentVelocity="avgCurrentVelocity"
         :currentDirection="avgCurrentDirection"
@@ -58,8 +60,10 @@
         :waveDirections="marineHourly?.waveDirection || []"
         :swellPeriods="marineHourly?.swellPeriod || []"
         :pressures="weatherHourly?.pressure || []"
-        :sunrise="dayWeather?.sunrise"
-        :sunset="dayWeather?.sunset"
+        :sunrise="sunTimes?.sunrise"
+        :sunset="sunTimes?.sunset"
+        :dawn="sunTimes?.dawn"
+        :dusk="sunTimes?.dusk"
         :now="now"
       />
     </div>
@@ -83,7 +87,8 @@ const props = defineProps({
   weatherHourly: Object,
   tideData: Object,
   biteTimes: Object,
-  marineSummary: Object
+  marineSummary: Object,
+  sunTimes: Object
 })
 
 const formattedDate = computed(() => {

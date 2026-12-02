@@ -1,5 +1,31 @@
 import SunCalc from 'suncalc'
 
+// Dawn/sunrise/sunset/dusk as naive local "YYYY-MM-DDTHH:MM" strings in the
+// given IANA timezone. The tide chart's x-axis is also naive-local, so this
+// keeps the day/night shading aligned with the tide times regardless of the
+// viewer's own timezone.
+export function sunTimesLocal(date, lat, lng, timezone) {
+  const t = SunCalc.getTimes(new Date(date), lat, lng)
+  return {
+    dawn: toNaiveLocal(t.dawn, timezone),
+    sunrise: toNaiveLocal(t.sunrise, timezone),
+    sunset: toNaiveLocal(t.sunset, timezone),
+    dusk: toNaiveLocal(t.dusk, timezone)
+  }
+}
+
+function toNaiveLocal(date, timezone) {
+  if (!date) return null
+  const fmt = new Intl.DateTimeFormat('en-CA', {
+    timeZone: timezone,
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hour12: false
+  })
+  const parts = fmt.formatToParts(date)
+  const get = (t) => parts.find((p) => p.type === t)?.value
+  return `${get('year')}-${get('month')}-${get('day')}T${get('hour')}:${get('minute')}`
+}
+
 export function getMoonPhaseName(phase) {
   if (phase < 0.0625 || phase >= 0.9375) return 'New Moon'
   if (phase < 0.1875) return 'Waxing Crescent'

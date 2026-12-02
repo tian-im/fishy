@@ -21,8 +21,10 @@
       <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-content/60">
         <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#0069ff"></span>潮高 Tide</span>
         <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#14b8a6"></span>涌浪 Swell</span>
-        <span class="text-amber-500">🌅 日出</span>
-        <span class="text-orange-400">🌇 日落</span>
+        <span class="text-base-content/60">🌄 晨光</span>
+        <span class="text-base-content/60">🌅 日出</span>
+        <span class="text-base-content/60">🌇 日落</span>
+        <span class="text-base-content/60">🌆 暮光</span>
         <span v-if="now" class="text-base-content/70">│ 现在</span>
       </div>
 
@@ -51,12 +53,12 @@ import VChart from 'vue-echarts'
 import { use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import { LineChart } from 'echarts/charts'
-import { GridComponent, TooltipComponent, AxisPointerComponent, MarkPointComponent, MarkLineComponent } from 'echarts/components'
+import { GridComponent, TooltipComponent, AxisPointerComponent, MarkPointComponent, MarkLineComponent, MarkAreaComponent } from 'echarts/components'
 import { convertHeight, formatTime, degreesToCompass, convertWindSpeed } from '../../utils/format.js'
 import { useUnits } from '../../composables/useUnits.js'
-import { chartColors } from '../../utils/chartColors.js'
+import { chartColors, skyBands, sunMarkLine } from '../../utils/chartColors.js'
 
-use([CanvasRenderer, LineChart, GridComponent, TooltipComponent, AxisPointerComponent, MarkPointComponent, MarkLineComponent])
+use([CanvasRenderer, LineChart, GridComponent, TooltipComponent, AxisPointerComponent, MarkPointComponent, MarkLineComponent, MarkAreaComponent])
 
 const props = defineProps({
   times: { type: Array, default: () => [] },
@@ -66,6 +68,8 @@ const props = defineProps({
   lowTides: { type: Array, default: () => [] },
   sunrise: String,
   sunset: String,
+  dawn: String,
+  dusk: String,
   now: { type: Number, default: null },
   currentVelocity: { type: Number, default: null },
   currentDirection: { type: Number, default: null }
@@ -116,14 +120,32 @@ const chartOption = computed(() => {
   ]
 
   const markLineData = []
+  if (toMs(props.dawn)) {
+    markLineData.push(sunMarkLine(toMs(props.dawn), '🌄 晨光'))
+  }
   if (toMs(props.sunrise)) {
-    markLineData.push({ xAxis: toMs(props.sunrise), lineStyle: { color: '#f59e0b', type: 'dashed', width: 1 }, label: { formatter: '🌅', position: 'insideEndTop', fontSize: 10 } })
+    markLineData.push(sunMarkLine(toMs(props.sunrise), '🌅 日出'))
   }
   if (toMs(props.sunset)) {
-    markLineData.push({ xAxis: toMs(props.sunset), lineStyle: { color: '#fb923c', type: 'dashed', width: 1 }, label: { formatter: '🌇', position: 'insideEndTop', fontSize: 10 } })
+    markLineData.push(sunMarkLine(toMs(props.sunset), '🌇 日落'))
+  }
+  if (toMs(props.dusk)) {
+    markLineData.push(sunMarkLine(toMs(props.dusk), '🌆 暮光'))
   }
   if (props.now) {
     markLineData.push({ xAxis: props.now, lineStyle: { color: '#021431', type: 'solid', width: 1.5 }, label: { formatter: '现在', position: 'insideEndTop', fontSize: 9, color: '#021431' } })
+  }
+
+  // Tide heights are non-negative (LAT datum); pad the top so the line never
+  // touches the grid edge and the sky bands fill the full height.
+  const allHeights = [...convertedHeights, ...convertedSwells].filter((v) => v != null && Number.isFinite(v))
+  const yMin = 0
+  const yMax = allHeights.length ? Math.max(...allHeights) * 1.15 : 3
+
+  const markArea = {
+    silent: true,
+    label: { show: false },
+    data: skyBands(ts, yMin, yMax, toMs(props.dawn), toMs(props.sunrise), toMs(props.sunset), toMs(props.dusk))
   }
 
   return {
@@ -153,6 +175,8 @@ const chartOption = computed(() => {
       {
         type: 'value',
         name: `潮高 ${unit}`,
+        min: yMin,
+        max: yMax,
         nameTextStyle: { fontSize: 10 },
         axisLabel: { fontSize: 9 },
         splitLine: { lineStyle: { color: '#eef2f7' } }
@@ -186,7 +210,8 @@ const chartOption = computed(() => {
           }
         },
         markPoint: { data: markPoints },
-        markLine: { symbol: 'none', silent: true, data: markLineData }
+        markLine: { symbol: 'none', silent: false, data: markLineData },
+        markArea
       },
       {
         name: '涌浪 Swell',

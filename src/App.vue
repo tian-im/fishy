@@ -11,6 +11,7 @@ import { useTides } from './composables/useTides.js'
 import { useBiteTimes } from './composables/useBiteTimes.js'
 import { useFishingRating } from './composables/useFishingRating.js'
 import { useUnits } from './composables/useUnits.js'
+import { sunTimesLocal } from './utils/solunar.js'
 
 const { location } = useLocation()
 const { weatherData, fetchWeather, getDayData, getPressureTrend } = useWeather()
@@ -110,6 +111,13 @@ const currentMarineSummary = computed(() => {
   return getDaySummary(selectedDay.value)
 })
 
+// 晨昏时刻（dawn=第一道光，dusk=最后一缕光），用于图表昼夜背景。
+const currentSunTimes = computed(() => {
+  const date = currentDayWeather.value?.date
+  if (!date) return { dawn: null, sunrise: null, sunset: null, dusk: null }
+  return sunTimesLocal(date, location.value.lat, location.value.lng, weatherData.value?.timezone || 'UTC')
+})
+
 const VERDICT_ZH = {
   Excellent: '很适合出钓',
   Good: '建议出钓',
@@ -178,6 +186,7 @@ onMounted(() => {
         :tideData="currentTideData"
         :biteTimes="currentBiteTimes"
         :marineSummary="currentMarineSummary"
+        :sunTimes="currentSunTimes"
       />
     </template>
   </div>
