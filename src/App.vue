@@ -7,13 +7,15 @@ import UnitToggle from './components/UnitToggle.vue'
 import { useLocation } from './composables/useLocation.js'
 import { useWeather } from './composables/useWeather.js'
 import { useMarine } from './composables/useMarine.js'
+import { useTides } from './composables/useTides.js'
 import { useBiteTimes } from './composables/useBiteTimes.js'
 import { useFishingRating } from './composables/useFishingRating.js'
 import { useUnits } from './composables/useUnits.js'
 
 const { location } = useLocation()
 const { weatherData, fetchWeather, getDayData, getPressureTrend } = useWeather()
-const { marineData, fetchMarine, getDayMarineData, getTideData, getDaySummary } = useMarine()
+const { marineData, fetchMarine, getDayMarineData, getDaySummary } = useMarine()
+const { fetchTides, getDayTideData } = useTides()
 const { calculateBiteTimes } = useBiteTimes()
 const { calculateRating, ratingToLabel } = useFishingRating()
 const { windUnit, tempUnit, heightUnit } = useUnits()
@@ -44,6 +46,9 @@ async function loadData() {
       fetchWeather(location.value.lat, location.value.lng),
       fetchMarine(location.value.lat, location.value.lng)
     ])
+    // Tide needs the location timezone, available only after weather resolves.
+    const timezone = weatherData.value?.timezone || 'UTC'
+    await fetchTides(location.value.lat, location.value.lng, timezone)
   } finally {
     isLoading.value = false
   }
@@ -92,7 +97,7 @@ const currentWeatherHourly = computed(() => {
 })
 
 const currentTideData = computed(() => {
-  return getTideData(selectedDay.value)
+  return getDayTideData(selectedDay.value)
 })
 
 const currentBiteTimes = computed(() => {
