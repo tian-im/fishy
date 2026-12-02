@@ -5,14 +5,6 @@
         <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white" style="background:#0ea5e9">2</span>
         <h3 class="text-base font-semibold text-base-content">潮汐与水流</h3>
         <span class="text-[10px] uppercase tracking-wide text-base-content/40">Tide &amp; Current</span>
-        <div class="ml-auto flex flex-wrap gap-1.5">
-          <span v-for="(tide, i) in highTides" :key="'h' + i" class="badge badge-success badge-sm">
-            H {{ formatTime(tide.time) }} {{ formatHeight(tide.height) }}
-          </span>
-          <span v-for="(tide, i) in lowTides" :key="'l' + i" class="badge badge-error badge-sm">
-            L {{ formatTime(tide.time) }} {{ formatHeight(tide.height) }}
-          </span>
-        </div>
       </div>
       <div class="h-[220px]">
         <v-chart :option="chartOption" autoresize group="fishy" />
@@ -28,19 +20,30 @@
         <span v-if="now" class="text-base-content/70">│ 现在</span>
       </div>
 
-      <!-- 洋流 -->
-      <div class="mt-3 flex items-center gap-6 rounded-lg bg-base-200 px-3 py-2 text-sm">
-        <div class="flex flex-col gap-0.5">
-          <span class="text-[11px] uppercase text-base-content/50">Velocity 流速</span>
-          <span class="font-semibold text-base-content">{{ formattedVelocity }}</span>
-        </div>
-        <div class="flex flex-col gap-0.5">
-          <span class="text-[11px] uppercase text-base-content/50">Direction 流向</span>
-          <span class="flex items-center gap-1.5 font-semibold text-base-content">
-            <span class="inline-block text-lg" :style="{ transform: `rotate(${currentDirection}deg)`, color: '#0069ff' }">↑</span>
-            {{ directionText }}
+      <!-- 潮汐极值 + 洋流 -->
+      <div class="mt-3 grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1.5 rounded-lg bg-base-200 px-3 py-2.5 text-sm">
+        <span class="text-[11px] uppercase leading-5 text-base-content/50">最高潮 High</span>
+        <span class="flex flex-wrap items-center gap-1.5">
+          <span v-for="(tide, i) in highTides" :key="'h' + i" class="badge badge-success badge-sm">
+            H {{ formatTime(tide.time) }} {{ formatHeight(tide.height) }}
           </span>
-        </div>
+        </span>
+
+        <span class="text-[11px] uppercase leading-5 text-base-content/50">最低潮 Low</span>
+        <span class="flex flex-wrap items-center gap-1.5">
+          <span v-for="(tide, i) in lowTides" :key="'l' + i" class="badge badge-error badge-sm">
+            L {{ formatTime(tide.time) }} {{ formatHeight(tide.height) }}
+          </span>
+        </span>
+
+        <span class="text-[11px] uppercase leading-5 text-base-content/50">流速 Velocity</span>
+        <span class="font-semibold text-base-content">{{ formattedVelocity }}</span>
+
+        <span class="text-[11px] uppercase leading-5 text-base-content/50">流向 Direction</span>
+        <span class="flex items-center gap-1.5 font-semibold text-base-content">
+          <span class="inline-block text-lg" :style="{ transform: `rotate(${currentDirection}deg)`, color: '#0069ff' }">↑</span>
+          {{ directionText }}
+        </span>
       </div>
       <p class="mt-2 text-xs leading-snug text-base-content/50">潮流搬运饵料并形成回流伏击点；涌浪周期与浪高决定近岸翻浪强度。</p>
     </div>
