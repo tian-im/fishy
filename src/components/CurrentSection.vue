@@ -1,7 +1,9 @@
 <template>
   <div class="card bg-base-100 shadow-sm">
     <div class="card-body p-4">
-      <h3 class="text-base font-semibold text-base-content">🌀 Ocean Current</h3>
+      <h3 class="flex items-center gap-1.5 text-base font-semibold text-base-content">
+        <AppIcon name="typhoon-line" /> Ocean Current
+      </h3>
       <div class="flex gap-6">
         <div class="flex flex-col gap-1">
           <span class="text-[11px] uppercase text-base-content/60">Velocity</span>
@@ -10,7 +12,7 @@
         <div class="flex flex-col gap-1">
           <span class="text-[11px] uppercase text-base-content/60">Direction</span>
           <span class="flex items-center gap-1.5 text-base font-semibold text-base-content">
-            <span class="inline-block text-lg text-primary" :style="{ transform: `rotate(${direction}deg)` }">↑</span>
+            <AppIcon name="arrow-up-line" class="text-lg text-primary" :style="{ transform: `rotate(${direction}deg)` }" />
             {{ directionText }}
           </span>
         </div>
@@ -21,6 +23,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import AppIcon from './AppIcon.vue'
 import { degreesToCompass, convertWindSpeed } from '../utils/format.js'
 import { useUnits } from '../composables/useUnits.js'
 

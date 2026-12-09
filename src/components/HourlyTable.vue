@@ -3,8 +3,13 @@
     <div class="card-body p-4">
       <div class="cursor-pointer select-none" @click="expanded = !expanded">
         <div class="flex items-center justify-between">
-          <h3 class="text-base font-semibold text-base-content">📊 Hourly Data</h3>
-          <span class="text-xs text-base-content/60">{{ expanded ? '▼' : '▶' }}</span>
+          <h3 class="flex items-center gap-1.5 text-base font-semibold text-base-content">
+            <AppIcon name="bar-chart-2-line" />
+            Hourly Data
+          </h3>
+          <span class="text-xs text-base-content/60">
+            <AppIcon :name="expanded ? 'arrow-down-s-line' : 'arrow-right-s-line'" />
+          </span>
         </div>
       </div>
       <div v-if="expanded" class="overflow-x-auto">
@@ -41,6 +46,7 @@
 
 <script setup>
 import { ref, computed } from 'vue'
+import AppIcon from './AppIcon.vue'
 import { degreesToCompass, convertWindSpeed, convertTemperature, convertHeight } from '../utils/format.js'
 import { useUnits } from '../composables/useUnits.js'
 

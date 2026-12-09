@@ -6,18 +6,31 @@
   >
     <div class="text-[11px] text-base-content/60">{{ formattedDate }}</div>
     <div class="text-[13px] font-semibold text-base-content">{{ dayName }}</div>
-    <div class="text-2xl">{{ weatherEmoji }}</div>
+    <AppIcon :name="weatherIcon" class="text-2xl" />
     <div class="text-xs text-base-content/80">{{ formattedTemp }}</div>
-    <div class="text-[11px] text-primary">🌊 {{ formattedWave }}</div>
-    <div class="text-[10px] text-base-content/60">{{ formattedSwellPeriod }}</div>
+    <div class="flex items-center justify-center gap-0.5 text-[11px] text-primary">
+      <AppIcon name="water-flash-line" />
+      <span>{{ formattedWave }}</span>
+    </div>
+    <div class="flex items-center justify-center gap-0.5 text-[10px] text-base-content/60">
+      <AppIcon name="arrow-right-up-line" />
+      <span>{{ formattedSwellPeriod }}</span>
+    </div>
     <div class="flex justify-center gap-px">
-      <span v-for="i in 5" :key="i" class="text-[10px]" :class="i <= stars ? 'opacity-100' : 'opacity-30'">🐟</span>
+      <AppIcon
+        v-for="i in 5"
+        :key="i"
+        :name="i <= stars ? 'star-fill' : 'star-line'"
+        class="text-[10px]"
+        :class="i <= stars ? 'opacity-100' : 'opacity-30'"
+      />
     </div>
   </div>
 </template>
 
 <script setup>
 import { computed } from 'vue'
+import AppIcon from './AppIcon.vue'
 import { getWmoInfo } from '../utils/wmoCodes.js'
 import { degreesToCompass, convertTemperature, convertHeight, convertWindSpeed } from '../utils/format.js'
 import { useUnits } from '../composables/useUnits.js'
@@ -49,8 +62,8 @@ const formattedDate = computed(() => {
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 })
 
-const weatherEmoji = computed(() => {
-  return getWmoInfo(props.weatherCode).emoji
+const weatherIcon = computed(() => {
+  return getWmoInfo(props.weatherCode).icon
 })
 
 const formattedTemp = computed(() => {
@@ -69,8 +82,8 @@ const formattedWave = computed(() => {
 
 const formattedSwellPeriod = computed(() => {
   if (props.swellPeriod === null) return '—'
-  const dir = props.swellDirection !== null ? degreesToCompass(props.swellDirection) : ''
-  return `↗${dir} ${Math.round(props.swellPeriod)}s`
+  const dir = props.swellDirection !== null ? ` ${degreesToCompass(props.swellDirection)}` : ''
+  return `${dir} ${Math.round(props.swellPeriod)}s`
 })
 
 const stars = computed(() => {

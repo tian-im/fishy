@@ -10,7 +10,7 @@
         placeholder="Search city..."
         class="input input-bordered input-sm w-full rounded-full pl-9 text-sm"
       />
-      <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm">🔍</span>
+      <AppIcon name="search-line" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm" />
     </div>
     <div
       v-if="showResults && (results.length || showRecent)"
@@ -27,9 +27,11 @@
           class="flex cursor-pointer items-center gap-2 border-b border-base-200 px-3 py-2.5 text-[13px] hover:bg-base-200 last:border-b-0"
           @mousedown.prevent="selectResult(result)"
         >
-          <span class="shrink-0 text-xs">🕐</span>
+          <AppIcon name="history-line" class="shrink-0 text-xs" />
           <span class="flex-1 overflow-hidden text-ellipsis whitespace-nowrap">{{ result.name }}</span>
-          <span class="shrink-0 px-1 text-[11px] text-base-content/40 hover:text-error" @mousedown.prevent.stop="removeRecent(result)">✕</span>
+          <span class="shrink-0 px-1 text-[11px] text-base-content/40 hover:text-error" @mousedown.prevent.stop="removeRecent(result)">
+            <AppIcon name="close-line" />
+          </span>
         </div>
       </template>
       <template v-else>
@@ -48,6 +50,7 @@
 
 <script setup>
 import { ref, computed } from 'vue'
+import AppIcon from './AppIcon.vue'
 import { useLocation } from '../composables/useLocation.js'
 
 const emit = defineEmits(['locationSelected'])

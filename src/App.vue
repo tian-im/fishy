@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
+import AppIcon from './components/AppIcon.vue'
 import HeaderBar from './components/HeaderBar.vue'
 import DayTabs from './components/DayTabs.vue'
 import DetailPanel from './components/DetailPanel.vue'
@@ -103,7 +104,7 @@ const currentTideData = computed(() => {
 
 const currentBiteTimes = computed(() => {
   const date = currentDayWeather.value?.date
-  if (!date) return { majors: [], minors: [], moonPhase: 0, moonPhaseName: '', moonPhaseEmoji: '🌑', moonIllumination: 0 }
+  if (!date) return { majors: [], minors: [], moonPhase: 0, moonPhaseName: '', moonIllumination: 0 }
   return calculateBiteTimes(date, location.value.lat, location.value.lng)
 })
 
@@ -157,7 +158,9 @@ onMounted(() => {
     <HeaderBar @locationSelected="loadData" @locationUpdated="loadData" />
 
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-base-300 bg-base-100 px-4 py-2.5">
-      <span class="text-sm font-medium text-base-content">📍 {{ location.name }}</span>
+      <span class="flex items-center gap-1 text-sm font-medium text-base-content">
+        <AppIcon name="map-pin-2-line" /> {{ location.name }}
+      </span>
       <div class="flex gap-2">
         <UnitToggle v-model="windUnit" :units="windUnits" />
         <UnitToggle v-model="tempUnit" :units="tempUnits" />

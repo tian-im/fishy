@@ -37,17 +37,6 @@ export function getMoonPhaseName(phase) {
   return 'Waning Crescent'
 }
 
-export function getMoonPhaseEmoji(phase) {
-  if (phase < 0.0625 || phase >= 0.9375) return '🌑'
-  if (phase < 0.1875) return '🌒'
-  if (phase < 0.3125) return '🌓'
-  if (phase < 0.4375) return '🌔'
-  if (phase < 0.5625) return '🌕'
-  if (phase < 0.6875) return '🌖'
-  if (phase < 0.8125) return '🌗'
-  return '🌘'
-}
-
 export function calcBiteTimes(date, lat, lng) {
   const dayStart = new Date(date)
   dayStart.setHours(0, 0, 0, 0)
@@ -90,7 +79,6 @@ export function calcBiteTimes(date, lat, lng) {
     minors,
     moonPhase: moonIllum.phase,
     moonPhaseName: getMoonPhaseName(moonIllum.phase),
-    moonPhaseEmoji: getMoonPhaseEmoji(moonIllum.phase),
     moonIllumination: moonIllum.fraction,
     moonrise: moonTimes.rise,
     moonset: moonTimes.set,

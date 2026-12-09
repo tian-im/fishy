@@ -6,7 +6,7 @@
       <VerdictSection
         :score="rating.score"
         :verdict="rating.label"
-        :weatherEmoji="weatherEmoji"
+        :weatherIcon="weatherIcon"
         :weatherDescZh="weatherDescZh"
         :weatherDescEn="weatherDescEn"
         :tempMax="dayWeather?.tempMax"
@@ -15,11 +15,13 @@
       />
 
       <details class="overflow-hidden rounded-box border border-base-300 bg-base-100 text-sm">
-        <summary class="cursor-pointer select-none px-4 py-2.5 font-medium text-base-content">🧭 信息按科学重要性排序 · 排序依据</summary>
+        <summary class="cursor-pointer select-none px-4 py-2.5 font-medium text-base-content">
+          <AppIcon name="compass-3-line" class="mr-1.5" />信息按科学重要性排序 · 排序依据
+        </summary>
         <ol class="space-y-1.5 border-t border-base-200 px-4 py-2.5 text-xs text-base-content/70">
           <li><b class="text-amber-600">① 光照与昼夜节律（含水温）</b> <span class="text-base-content/40">Light &amp; rhythm · Water temp</span> — 晨昏窗口最基础、最稳定；水温决定代谢上限</li>
           <li><b class="text-sky-600">② 潮汐与水流</b> <span class="text-base-content/40">Tide &amp; current</span> — 近海/河口关键，搬运饵料（含涌浪）</li>
-          <li><b class="text-teal-600">③ 风与浪</b> <span class="text-base-content/40">Wind &amp; waves</span> — 通过水体扰动起作用（气压并入，作为间接信号）</li>
+          <li><b class="text-teal-600">③ 风、浪、气压</b> <span class="text-base-content/40">Wind, waves &amp; pressure</span> — 通过水体扰动起作用</li>
         </ol>
       </details>
 
@@ -28,7 +30,6 @@
         :minors="biteTimes.minors"
         :moonPhase="biteTimes.moonPhase"
         :moonPhaseName="biteTimes.moonPhaseName"
-        :moonPhaseEmoji="biteTimes.moonPhaseEmoji"
         :moonIllumination="biteTimes.moonIllumination"
         :sunrise="biteTimes.sunrise"
         :sunset="biteTimes.sunset"
@@ -72,6 +73,7 @@
 
 <script setup>
 import { computed, onMounted } from 'vue'
+import AppIcon from './AppIcon.vue'
 import { connect } from 'echarts/core'
 import TideChart from './charts/TideChart.vue'
 import WindWaveChart from './charts/WindWaveChart.vue'
@@ -103,9 +105,9 @@ const weatherCode = computed(() => {
   return Math.round(codes.reduce((a, b) => a + (b || 0), 0) / codes.length)
 })
 
-const weatherEmoji = computed(() => {
-  if (weatherCode.value === null) return '❓'
-  return getWmoInfo(weatherCode.value).emoji
+const weatherIcon = computed(() => {
+  if (weatherCode.value === null) return 'question-line'
+  return getWmoInfo(weatherCode.value).icon
 })
 
 const weatherDescZh = computed(() => {

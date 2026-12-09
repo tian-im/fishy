@@ -3,9 +3,8 @@
     <div class="card-body p-4">
       <div class="flex items-center gap-2.5">
         <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white" style="background:#14b8a6">3</span>
-        <h3 class="text-base font-semibold text-base-content">风与浪</h3>
-        <span class="text-[10px] uppercase tracking-wide text-base-content/40">Wind &amp; Waves</span>
-        <span class="ml-auto badge badge-ghost badge-sm">气压并入</span>
+        <h3 class="text-base font-semibold text-base-content">风、浪、气压</h3>
+        <span class="text-[10px] uppercase tracking-wide text-base-content/40">Wind, Waves &amp; Pressure</span>
       </div>
       <div class="h-[440px]">
         <v-chart :option="chartOption" autoresize group="fishy" />
@@ -18,15 +17,12 @@
         <span><span class="mr-1 inline-block h-0.5 w-4 align-middle" style="background:#3b82f6"></span>浪高</span>
         <span><span class="mr-1 inline-block h-0.5 w-4 align-middle" style="background:#111827"></span>浪周期</span>
         <span><span class="mr-1 inline-block h-2 w-2 align-middle" style="background:#60a5fa"></span>风向 / 浪向箭头</span>
-        <span class="text-base-content/60">🌄 晨光</span>
-        <span class="text-base-content/60">🌅 日出</span>
-        <span class="text-base-content/60">🌇 日落</span>
-        <span class="text-base-content/60">🌆 暮光</span>
+        <span class="flex items-center gap-1 text-base-content/60"><AppIcon name="sun-foggy-line" /> 晨光</span>
+        <span class="flex items-center gap-1 text-base-content/60"><AppIcon name="sun-line" class="text-amber-500" /> 日出</span>
+        <span class="flex items-center gap-1 text-base-content/60"><AppIcon name="sun-line" class="text-orange-500" /> 日落</span>
+        <span class="flex items-center gap-1 text-base-content/60"><AppIcon name="moon-line" /> 暮光</span>
         <span v-if="now" class="text-base-content/70">│ 现在</span>
       </div>
-      <p class="mt-2 text-xs leading-snug text-base-content/50">
-        ↑ 箭头实心 + 描边，指向来向，颜色按风速分级；hover 时实心加深但始终浅于描边。风浪作用在“水体扰动”而非浪高本身。
-      </p>
     </div>
   </div>
 </template>
@@ -34,6 +30,7 @@
 <script setup>
 import { computed } from 'vue'
 import VChart from 'vue-echarts'
+import AppIcon from '../AppIcon.vue'
 import { use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import { LineChart, ScatterChart } from 'echarts/charts'
@@ -127,10 +124,10 @@ const chartOption = computed(() => {
 
   function buildMarkline(withLabel) {
     const data = []
-    if (dawnMs) data.push(sunMarkLine(dawnMs, '🌄 晨光'))
-    if (sunriseMs) data.push(sunMarkLine(sunriseMs, '🌅 日出'))
-    if (sunsetMs) data.push(sunMarkLine(sunsetMs, '🌇 日落'))
-    if (duskMs) data.push(sunMarkLine(duskMs, '🌆 暮光'))
+    if (dawnMs) data.push(sunMarkLine(dawnMs, '晨光'))
+    if (sunriseMs) data.push(sunMarkLine(sunriseMs, '日出'))
+    if (sunsetMs) data.push(sunMarkLine(sunsetMs, '日落'))
+    if (duskMs) data.push(sunMarkLine(duskMs, '暮光'))
     if (props.now) {
       data.push({ xAxis: props.now, lineStyle: { color: '#021431', type: 'solid', width: 1.5 }, label: withLabel ? { formatter: '现在', position: 'insideEndTop', fontSize: 9, color: '#021431' } : { show: false } })
     }

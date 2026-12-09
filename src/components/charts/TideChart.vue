@@ -13,39 +13,33 @@
       <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-content/60">
         <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#0069ff"></span>潮高 Tide</span>
         <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#14b8a6"></span>涌浪 Swell</span>
-        <span class="text-base-content/60">🌄 晨光</span>
-        <span class="text-base-content/60">🌅 日出</span>
-        <span class="text-base-content/60">🌇 日落</span>
-        <span class="text-base-content/60">🌆 暮光</span>
+        <span class="flex items-center gap-1 text-base-content/60"><AppIcon name="sun-foggy-line" /> 晨光</span>
+        <span class="flex items-center gap-1 text-base-content/60"><AppIcon name="sun-line" class="text-amber-500" /> 日出</span>
+        <span class="flex items-center gap-1 text-base-content/60"><AppIcon name="sun-line" class="text-orange-500" /> 日落</span>
+        <span class="flex items-center gap-1 text-base-content/60"><AppIcon name="moon-line" /> 暮光</span>
         <span v-if="now" class="text-base-content/70">│ 现在</span>
       </div>
 
       <!-- 潮汐极值 + 洋流 -->
-      <div class="mt-3 grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1.5 rounded-lg bg-base-200 px-3 py-2.5 text-sm">
-        <span class="text-[11px] uppercase leading-5 text-base-content/50">最高潮 High</span>
-        <span class="flex flex-wrap items-center gap-1.5">
-          <span v-for="(tide, i) in highTides" :key="'h' + i" class="badge badge-success badge-sm">
-            H {{ formatTime(tide.time) }} {{ formatHeight(tide.height) }}
-          </span>
+      <div class="flex flex-wrap justify-center gap-3 border-t border-base-200 pt-3">
+        <span class="flex items-center gap-1 text-xs text-base-content/60">
+          <AppIcon name="arrow-up-line" class="text-success" /> 最高潮 {{ highTideText }}
         </span>
-
-        <span class="text-[11px] uppercase leading-5 text-base-content/50">最低潮 Low</span>
-        <span class="flex flex-wrap items-center gap-1.5">
-          <span v-for="(tide, i) in lowTides" :key="'l' + i" class="badge badge-error badge-sm">
-            L {{ formatTime(tide.time) }} {{ formatHeight(tide.height) }}
-          </span>
+        <span class="flex items-center gap-1 text-xs text-base-content/60">
+          <AppIcon name="arrow-down-line" class="text-error" /> 最低潮 {{ lowTideText }}
         </span>
-
-        <span class="text-[11px] uppercase leading-5 text-base-content/50">流速 Velocity</span>
-        <span class="font-semibold text-base-content">{{ formattedVelocity }}</span>
-
-        <span class="text-[11px] uppercase leading-5 text-base-content/50">流向 Direction</span>
-        <span class="flex items-center gap-1.5 font-semibold text-base-content">
-          <span class="inline-block text-lg" :style="{ transform: `rotate(${currentDirection}deg)`, color: '#0069ff' }">↑</span>
+        <span class="flex items-center gap-1 text-xs text-base-content/60">
+          <AppIcon name="windy-line" /> 流速 {{ formattedVelocity }}
+        </span>
+        <span class="flex items-center gap-1 text-xs text-base-content/60">
+          <AppIcon name="compass-3-line" /> 流向
+          <AppIcon
+            name="arrow-up-line"
+            :style="{ transform: `rotate(${currentDirection}deg)`, color: '#0069ff' }"
+          />
           {{ directionText }}
         </span>
       </div>
-      <p class="mt-2 text-xs leading-snug text-base-content/50">潮流搬运饵料并形成回流伏击点；涌浪周期与浪高决定近岸翻浪强度。</p>
     </div>
   </div>
 </template>
@@ -53,6 +47,7 @@
 <script setup>
 import { computed } from 'vue'
 import VChart from 'vue-echarts'
+import AppIcon from '../AppIcon.vue'
 import { use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import { LineChart } from 'echarts/charts'
@@ -124,16 +119,16 @@ const chartOption = computed(() => {
 
   const markLineData = []
   if (toMs(props.dawn)) {
-    markLineData.push(sunMarkLine(toMs(props.dawn), '🌄 晨光'))
+    markLineData.push(sunMarkLine(toMs(props.dawn), '晨光'))
   }
   if (toMs(props.sunrise)) {
-    markLineData.push(sunMarkLine(toMs(props.sunrise), '🌅 日出'))
+    markLineData.push(sunMarkLine(toMs(props.sunrise), '日出'))
   }
   if (toMs(props.sunset)) {
-    markLineData.push(sunMarkLine(toMs(props.sunset), '🌇 日落'))
+    markLineData.push(sunMarkLine(toMs(props.sunset), '日落'))
   }
   if (toMs(props.dusk)) {
-    markLineData.push(sunMarkLine(toMs(props.dusk), '🌆 暮光'))
+    markLineData.push(sunMarkLine(toMs(props.dusk), '暮光'))
   }
   if (props.now) {
     markLineData.push({ xAxis: props.now, lineStyle: { color: '#021431', type: 'solid', width: 1.5 }, label: { formatter: '现在', position: 'insideEndTop', fontSize: 9, color: '#021431' } })
@@ -228,6 +223,16 @@ const chartOption = computed(() => {
       }
     ]
   }
+})
+
+const highTideText = computed(() => {
+  if (!props.highTides.length) return '—'
+  return props.highTides.map(t => `${formatTime(t.time)} ${formatHeight(t.height)}`).join(' · ')
+})
+
+const lowTideText = computed(() => {
+  if (!props.lowTides.length) return '—'
+  return props.lowTides.map(t => `${formatTime(t.time)} ${formatHeight(t.height)}`).join(' · ')
 })
 
 const formattedVelocity = computed(() => {

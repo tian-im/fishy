@@ -19,7 +19,7 @@
 
       <!-- 天气 -->
       <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-base-200 pt-2.5 text-sm">
-        <span class="text-xl">{{ weatherEmoji }}</span>
+        <AppIcon :name="weatherIcon" class="text-xl" />
         <span class="font-medium text-base-content">{{ weatherDescZh }}</span>
         <span class="text-xs text-base-content/50">{{ weatherDescEn }}</span>
         <span class="mono text-base-content/70">{{ tempMaxText }} / {{ tempMinText }}</span>
@@ -31,13 +31,14 @@
 
 <script setup>
 import { computed } from 'vue'
+import AppIcon from './AppIcon.vue'
 import { convertTemperature } from '../utils/format.js'
 import { useUnits } from '../composables/useUnits.js'
 
 const props = defineProps({
   score: { type: Number, default: 0 },
   verdict: { type: String, default: '' },
-  weatherEmoji: { type: String, default: '' },
+  weatherIcon: { type: String, default: 'question-line' },
   weatherDescZh: { type: String, default: '' },
   weatherDescEn: { type: String, default: '' },
   tempMax: { type: Number, default: null },

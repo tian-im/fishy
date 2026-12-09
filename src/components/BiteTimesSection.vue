@@ -6,7 +6,7 @@
         <h3 class="text-base font-semibold text-base-content">光照与昼夜节律</h3>
         <span class="text-[10px] uppercase tracking-wide text-base-content/40">Light &amp; Rhythm</span>
         <div class="ml-auto flex items-center gap-1.5">
-          <span class="text-lg">{{ moonPhaseEmoji }}</span>
+          <AppIcon :name="moonIllumination >= 0.5 ? 'moon-fill' : 'moon-line'" class="text-lg" />
           <span class="text-xs text-base-content/60">{{ moonPhaseName }} · {{ Math.round(moonIllumination * 100) }}%</span>
         </div>
       </div>
@@ -19,7 +19,9 @@
         >
           <div class="text-xs font-semibold text-base-content">═══ Major ═══</div>
           <div class="text-sm font-medium text-base-content">{{ formatTime12(period.start) }} - {{ formatTime12(period.end) }}</div>
-          <div class="text-xs">⭐⭐⭐</div>
+          <div class="flex items-center gap-0.5 text-xs">
+            <AppIcon v-for="n in 3" :key="n" name="star-fill" />
+          </div>
         </div>
         <div
           v-for="(period, i) in minors"
@@ -28,22 +30,28 @@
         >
           <div class="text-xs font-semibold text-base-content">Minor</div>
           <div class="text-sm font-medium text-base-content">{{ formatTime12(period.start) }} - {{ formatTime12(period.end) }}</div>
-          <div class="text-xs">⭐</div>
+          <div class="text-xs"><AppIcon name="star-fill" /></div>
         </div>
       </div>
 
       <div class="flex flex-wrap justify-center gap-3 border-t border-base-200 pt-3">
-        <span class="text-xs text-base-content/60">🌅 {{ sunriseText }}</span>
-        <span class="text-xs text-base-content/60">🌇 {{ sunsetText }}</span>
-        <span class="text-xs text-base-content/60">🌡 水温 {{ formattedSeaTemp }} {{ tempTrendLabel }}</span>
+        <span class="flex items-center gap-1 text-xs text-base-content/60">
+          <AppIcon name="sun-line" class="text-amber-500" /> {{ sunriseText }}
+        </span>
+        <span class="flex items-center gap-1 text-xs text-base-content/60">
+          <AppIcon name="sun-line" class="text-orange-500" /> {{ sunsetText }}
+        </span>
+        <span class="flex items-center gap-1 text-xs text-base-content/60">
+          <AppIcon name="temp-hot-line" /> 水温 {{ formattedSeaTemp }} {{ tempTrendLabel }}
+        </span>
       </div>
-      <p class="mt-2 text-xs leading-snug text-base-content/50">弱光下鱼类视觉优势与隐蔽性平衡，晨昏捕食成功率最高——最基础、最稳定的因子。</p>
     </div>
   </div>
 </template>
 
 <script setup>
 import { computed } from 'vue'
+import AppIcon from './AppIcon.vue'
 import { formatTime12, convertTemperature } from '../utils/format.js'
 import { useUnits } from '../composables/useUnits.js'
 
@@ -52,7 +60,6 @@ const props = defineProps({
   minors: { type: Array, default: () => [] },
   moonPhase: { type: Number, default: 0 },
   moonPhaseName: { type: String, default: '' },
-  moonPhaseEmoji: { type: String, default: '🌑' },
   moonIllumination: { type: Number, default: 0 },
   // SunCalc returns Date objects, unlike the weather API's ISO strings.
   sunrise: [String, Date],
