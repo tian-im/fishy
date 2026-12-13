@@ -101,7 +101,7 @@ const formattedDate = computed(() => {
 })
 
 const weatherCode = computed(() => {
-  const codes = props.dayWeather?.weatherCode || []
+  const codes = props.dayWeather?.hourly?.weatherCode || []
   if (!codes.length) return null
   return Math.round(codes.reduce((a, b) => a + (b || 0), 0) / codes.length)
 })
