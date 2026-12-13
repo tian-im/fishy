@@ -8,6 +8,7 @@ import arrowRightUpLine from 'remixicon/icons/Arrows/arrow-right-up-line.svg?raw
 import arrowUpLine from 'remixicon/icons/Arrows/arrow-up-line.svg?raw'
 import barChart2Line from 'remixicon/icons/Business/bar-chart-2-line.svg?raw'
 import gpsLine from 'remixicon/icons/Device/gps-line.svg?raw'
+import translate2 from 'remixicon/icons/Editor/translate-2.svg?raw'
 import waterFlashLine from 'remixicon/icons/Finance/water-flash-line.svg?raw'
 import compass3Line from 'remixicon/icons/Map/compass-3-line.svg?raw'
 import mapPin2Line from 'remixicon/icons/Map/map-pin-2-line.svg?raw'
@@ -66,6 +67,7 @@ const icons = {
   'sun-line': sunLine,
   'temp-hot-line': tempHotLine,
   'thunderstorms-line': thunderstormsLine,
+  'translate-2': translate2,
   'typhoon-line': typhoonLine,
   'water-flash-line': waterFlashLine,
   'windy-line': windyLine

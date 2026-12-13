@@ -8,22 +8,20 @@
         >
           <div class="leading-tight">
             <div class="text-lg font-bold leading-none">{{ score }}</div>
-            <div class="text-[9px] leading-none opacity-90">分</div>
+            <div class="text-[9px] leading-none opacity-90">{{ t('verdict.scoreUnit') }}</div>
           </div>
         </div>
         <div class="min-w-0 flex-1">
           <div class="text-base font-bold text-base-content">{{ verdict }}</div>
-          <div class="mt-0.5 text-xs text-base-content/60">综合光线 · 潮汐 · 水温 · 风浪 · 气压协同评估</div>
+          <div class="mt-0.5 text-xs text-base-content/60">{{ t('verdict.summary') }}</div>
         </div>
       </div>
 
-      <!-- 天气 -->
       <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-base-200 pt-2.5 text-sm">
         <AppIcon :name="weatherIcon" class="text-xl" />
-        <span class="font-medium text-base-content">{{ weatherDescZh }}</span>
-        <span class="text-xs text-base-content/50">{{ weatherDescEn }}</span>
+        <span class="font-medium text-base-content">{{ weatherDesc }}</span>
         <span class="mono text-base-content/70">{{ tempMaxText }} / {{ tempMinText }}</span>
-        <span class="ml-auto text-xs text-base-content/50">降水 {{ precipitation }} mm</span>
+        <span class="ml-auto text-xs text-base-content/50">{{ t('verdict.precipitation', { value: precipitation }) }}</span>
       </div>
     </div>
   </div>
@@ -34,19 +32,20 @@ import { computed } from 'vue'
 import AppIcon from './AppIcon.vue'
 import { convertTemperature } from '../utils/format.js'
 import { useUnits } from '../composables/useUnits.js'
+import { useI18n } from '../composables/useI18n.js'
 
 const props = defineProps({
   score: { type: Number, default: 0 },
   verdict: { type: String, default: '' },
   weatherIcon: { type: String, default: 'question-line' },
-  weatherDescZh: { type: String, default: '' },
-  weatherDescEn: { type: String, default: '' },
+  weatherDesc: { type: String, default: '' },
   tempMax: { type: Number, default: null },
   tempMin: { type: Number, default: null },
   precipitation: { type: Number, default: 0 }
 })
 
 const { tempUnit } = useUnits()
+const { t } = useI18n()
 
 const scoreGradient = computed(() => {
   if (props.score >= 80) return 'linear-gradient(135deg, #34d399, #14b8a6)'

@@ -1,26 +1,36 @@
-export function formatDate(dateStr, format = 'short') {
+export function formatDate(dateStr, format = 'short', locale = 'en-US') {
   const date = new Date(dateStr)
   if (format === 'short') {
-    return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+    return date.toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' })
   }
   if (format === 'long') {
-    return date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+    return date.toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
   }
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  return date.toLocaleDateString(locale, { month: 'short', day: 'numeric' })
 }
 
-export function formatTime(dateStr) {
+export function formatTime(dateStr, locale = 'en-US') {
   const date = new Date(dateStr)
-  return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })
+  return date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: false })
 }
 
-export function formatTime12(dateStr) {
+// 24-hour in Chinese, 12-hour with AM/PM in English.
+export function formatTime12(dateStr, locale = 'en-US') {
   const date = new Date(dateStr)
-  return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })
+  return date.toLocaleTimeString(locale, {
+    hour: locale.startsWith('zh') ? '2-digit' : 'numeric',
+    minute: '2-digit',
+    hour12: !locale.startsWith('zh')
+  })
 }
 
-export function degreesToCompass(degrees) {
-  const directions = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW']
+const compassPoints = {
+  'en-US': ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'],
+  'zh-CN': ['北', '北东北', '东北', '东东北', '东', '东东南', '东南', '南东南', '南', '南西南', '西南', '西西南', '西', '西西北', '西北', '北西北']
+}
+
+export function degreesToCompass(degrees, locale = 'en-US') {
+  const directions = locale.startsWith('zh') ? compassPoints['zh-CN'] : compassPoints['en-US']
   const index = Math.round(degrees / 22.5) % 16
   return directions[index]
 }

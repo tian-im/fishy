@@ -1,5 +1,5 @@
 <template>
-  <div class="relative w-full max-w-[180px] sm:max-w-[300px]">
+  <div class="relative w-full min-w-0">
     <div class="relative">
       <input
         type="text"
@@ -7,7 +7,7 @@
         @input="onInput"
         @focus="onFocus"
         @blur="onBlur"
-        placeholder="Search city..."
+        :placeholder="t('search.placeholder')"
         class="input input-bordered input-sm w-full rounded-full pl-9 text-sm"
       />
       <AppIcon name="search-line" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm" />
@@ -18,8 +18,8 @@
     >
       <template v-if="showRecent">
         <div class="flex items-center justify-between border-b border-base-200 px-3 py-2">
-          <span class="text-[11px] font-semibold uppercase tracking-wide text-base-content/60">Recent</span>
-          <span class="cursor-pointer text-[11px] text-error hover:underline" @mousedown.prevent="clearRecent">Clear</span>
+          <span class="text-[11px] font-semibold uppercase tracking-wide text-base-content/60">{{ t('search.recent') }}</span>
+          <span class="cursor-pointer text-[11px] text-error hover:underline" @mousedown.prevent="clearRecent">{{ t('search.clear') }}</span>
         </div>
         <div
           v-for="(result, index) in recentLocations"
@@ -52,10 +52,12 @@
 import { ref, computed } from 'vue'
 import AppIcon from './AppIcon.vue'
 import { useLocation } from '../composables/useLocation.js'
+import { useI18n } from '../composables/useI18n.js'
 
 const emit = defineEmits(['locationSelected'])
 
 const { searchLocations, setLocation, recentLocations, clearRecent, removeRecent } = useLocation()
+const { t } = useI18n()
 
 const query = ref('')
 const results = ref([])

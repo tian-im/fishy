@@ -1,15 +1,16 @@
 <template>
-  <header class="navbar sticky top-0 z-50 border-b border-base-300 bg-base-100">
-    <div class="navbar-start">
-      <h1 class="flex items-center gap-1.5 text-base font-bold text-base-content sm:text-lg">
-        <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="currentColor" fill-rule="evenodd" d="M11.5859 4C12.0708 4 12.5394 4.18 12.9043 4.5L17.5078 8.53C19.5002 9.21 21.253 10.52 22.475 12.3C22.817 12.8 23 13.39 23 14C23 14.61 22.817 15.2 22.475 15.7C20.6289 18.39 17.5732 20 14.3076 20C11.9022 20 9.5792 19.12 7.7725 17.54L3.7144 19.09C3.4866 19.18 3.2441 19.22 3 19.22C1.8955 19.22 1.0002 18.33 1 17.22C1 16.67 1.232 16.13 1.6396 15.76L3.5303 14L1.6396 12.24C1.232 11.87 1 11.33 1 10.78C1.0002 9.67 1.8955 8.78 3 8.78C3.2441 8.78 3.4866 8.82 3.7144 8.91L7.7725 10.46C8.0425 10.23 8.3255 10.01 8.6172 9.8L9.6416 5.53C9.8575 4.63 10.6613 4 11.5859 4ZM17 13C16.4477 13 16 13.45 16 14C16 14.55 16.4477 15 17 15C17.5523 15 18 14.55 18 14C18 13.45 17.5523 13 17 13Z" clip-rule="evenodd"/>
-        </svg>
-        Fishy
-      </h1>
-    </div>
-    <div class="navbar-end gap-2">
-      <SearchBar @locationSelected="$emit('locationSelected', $event)" />
+  <header class="sticky top-0 z-50 flex items-center gap-2 border-b border-base-300 bg-base-100 px-4 py-2">
+    <h1 class="flex shrink-0 items-center gap-1.5 text-base font-bold text-base-content sm:text-lg">
+      <svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="currentColor" fill-rule="evenodd" d="M11.5859 4C12.0708 4 12.5394 4.18 12.9043 4.5L17.5078 8.53C19.5002 9.21 21.253 10.52 22.475 12.3C22.817 12.8 23 13.39 23 14C23 14.61 22.817 15.2 22.475 15.7C20.6289 18.39 17.5732 20 14.3076 20C11.9022 20 9.5792 19.12 7.7725 17.54L3.7144 19.09C3.4866 19.18 3.2441 19.22 3 19.22C1.8955 19.22 1.0002 18.33 1 17.22C1 16.67 1.232 16.13 1.6396 15.76L3.5303 14L1.6396 12.24C1.232 11.87 1 11.33 1 10.78C1.0002 9.67 1.8955 8.78 3 8.78C3.2441 8.78 3.4866 8.82 3.7144 8.91L7.7725 10.46C8.0425 10.23 8.3255 10.01 8.6172 9.8L9.6416 5.53C9.8575 4.63 10.6613 4 11.5859 4ZM17 13C16.4477 13 16 13.45 16 14C16 14.55 16.4477 15 17 15C17.5523 15 18 14.55 18 14C18 13.45 17.5523 13 17 13Z" clip-rule="evenodd"/>
+      </svg>
+      Fishy
+    </h1>
+    <div class="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
+      <div class="min-w-0 flex-1 max-w-[300px]">
+        <SearchBar @locationSelected="$emit('locationSelected', $event)" />
+      </div>
+      <LanguageSelect />
       <GpsButton @locationUpdated="$emit('locationUpdated')" />
     </div>
   </header>
@@ -17,6 +18,7 @@
 
 <script setup>
 import SearchBar from './SearchBar.vue'
+import LanguageSelect from './LanguageSelect.vue'
 import GpsButton from './GpsButton.vue'
 
 defineEmits(['locationSelected', 'locationUpdated'])

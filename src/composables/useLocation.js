@@ -1,8 +1,11 @@
 import { ref, watch } from 'vue'
+import { useI18n } from './useI18n.js'
 
 const STORAGE_KEY_LOCATION = 'fishy_current_location'
 const STORAGE_KEY_RECENT = 'fishy_recent_locations'
 const MAX_RECENT = 10
+
+const { t, localeCode } = useI18n()
 
 function loadLocation() {
   try {
@@ -49,7 +52,7 @@ export function useLocation() {
     try {
       const response = await fetch(
         `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=5&countrycodes=au`,
-        { headers: { 'Accept-Language': 'en' } }
+        { headers: { 'Accept-Language': localeCode.value } }
       )
       const data = await response.json()
       return data.map(item => ({
@@ -101,13 +104,13 @@ export function useLocation() {
           const newLoc = {
             lat: pos.coords.latitude,
             lng: pos.coords.longitude,
-            name: 'Current Location'
+            name: t('location.current')
           }
 
           try {
             const response = await fetch(
               `https://nominatim.openstreetmap.org/reverse?lat=${pos.coords.latitude}&lon=${pos.coords.longitude}&format=json`,
-              { headers: { 'Accept-Language': 'en' } }
+              { headers: { 'Accept-Language': localeCode.value } }
             )
             const data = await response.json()
             if (data.display_name) {

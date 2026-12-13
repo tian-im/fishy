@@ -34,6 +34,7 @@ import AppIcon from './AppIcon.vue'
 import { getWmoInfo } from '../utils/wmoCodes.js'
 import { degreesToCompass, convertTemperature, convertHeight, convertWindSpeed } from '../utils/format.js'
 import { useUnits } from '../composables/useUnits.js'
+import { useI18n } from '../composables/useI18n.js'
 
 const props = defineProps({
   date: String,
@@ -51,15 +52,16 @@ const props = defineProps({
 defineEmits(['select'])
 
 const { tempUnit, heightUnit } = useUnits()
+const { localeCode } = useI18n()
 
 const dayName = computed(() => {
   const date = new Date(props.date)
-  return date.toLocaleDateString('en-US', { weekday: 'short' })
+  return date.toLocaleDateString(localeCode.value, { weekday: 'short' })
 })
 
 const formattedDate = computed(() => {
   const date = new Date(props.date)
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  return date.toLocaleDateString(localeCode.value, { month: 'short', day: 'numeric' })
 })
 
 const weatherIcon = computed(() => {
@@ -82,7 +84,7 @@ const formattedWave = computed(() => {
 
 const formattedSwellPeriod = computed(() => {
   if (props.swellPeriod === null) return '—'
-  const dir = props.swellDirection !== null ? ` ${degreesToCompass(props.swellDirection)}` : ''
+  const dir = props.swellDirection !== null ? ` ${degreesToCompass(props.swellDirection, localeCode.value)}` : ''
   return `${dir} ${Math.round(props.swellPeriod)}s`
 })
 

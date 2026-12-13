@@ -5,7 +5,7 @@
         <div class="flex items-center justify-between">
           <h3 class="flex items-center gap-1.5 text-base font-semibold text-base-content">
             <AppIcon name="bar-chart-2-line" />
-            Hourly Data
+            {{ t('hourly.title') }}
           </h3>
           <span class="text-xs text-base-content/60">
             <AppIcon :name="expanded ? 'arrow-down-s-line' : 'arrow-right-s-line'" />
@@ -16,14 +16,14 @@
         <table class="table table-xs">
           <thead>
             <tr>
-              <th>Time</th>
-              <th>Temp</th>
-              <th>Wind</th>
-              <th>Gust</th>
-              <th>Dir</th>
-              <th>Wave</th>
-              <th>Swell</th>
-              <th>Pres</th>
+              <th>{{ t('hourly.time') }}</th>
+              <th>{{ t('hourly.temp') }}</th>
+              <th>{{ t('hourly.wind') }}</th>
+              <th>{{ t('hourly.gust') }}</th>
+              <th>{{ t('hourly.direction') }}</th>
+              <th>{{ t('hourly.wave') }}</th>
+              <th>{{ t('hourly.swell') }}</th>
+              <th>{{ t('hourly.pressure') }}</th>
             </tr>
           </thead>
           <tbody>
@@ -47,8 +47,9 @@
 <script setup>
 import { ref, computed } from 'vue'
 import AppIcon from './AppIcon.vue'
-import { degreesToCompass, convertWindSpeed, convertTemperature, convertHeight } from '../utils/format.js'
+import { degreesToCompass, convertWindSpeed, convertTemperature, convertHeight, formatTime } from '../utils/format.js'
 import { useUnits } from '../composables/useUnits.js'
+import { useI18n } from '../composables/useI18n.js'
 
 const props = defineProps({
   weatherHourly: Object,
@@ -56,6 +57,7 @@ const props = defineProps({
 })
 
 const { windUnit, tempUnit, heightUnit } = useUnits()
+const { t, localeCode } = useI18n()
 
 const expanded = ref(false)
 
@@ -66,7 +68,7 @@ const tableData = computed(() => {
   const times = props.weatherHourly.time || []
 
   for (let i = 0; i < times.length; i += 3) {
-    const time = new Date(times[i]).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })
+    const time = formatTime(times[i], localeCode.value)
 
     const temp = props.weatherHourly.temperature?.[i]
     const wind = props.weatherHourly.windSpeed?.[i]
@@ -86,7 +88,7 @@ const tableData = computed(() => {
       temp: temp !== null && temp !== undefined ? `${Math.round(convertTemperature(temp, tempUnit.value))}${tempUnitLabel}` : '—',
       wind: wind !== null && wind !== undefined ? `${Math.round(convertWindSpeed(wind, windUnit.value))}${windUnitLabel}` : '—',
       gust: gust !== null && gust !== undefined ? `${Math.round(convertWindSpeed(gust, windUnit.value))}${windUnitLabel}` : '—',
-      dir: dir !== null && dir !== undefined ? degreesToCompass(dir) : '—',
+      dir: dir !== null && dir !== undefined ? degreesToCompass(dir, localeCode.value) : '—',
       wave: wave !== null && wave !== undefined ? `${convertHeight(wave, heightUnit.value).toFixed(1)}${heightUnitLabel}` : '—',
       swell: swell !== null && swell !== undefined ? `${convertHeight(swell, heightUnit.value).toFixed(1)}${heightUnitLabel}` : '—',
       pres: pres !== null && pres !== undefined ? `${Math.round(pres)}hPa` : '—'

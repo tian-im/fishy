@@ -7,8 +7,7 @@
         :score="rating.score"
         :verdict="rating.label"
         :weatherIcon="weatherIcon"
-        :weatherDescZh="weatherDescZh"
-        :weatherDescEn="weatherDescEn"
+        :weatherDesc="weatherDesc"
         :tempMax="dayWeather?.tempMax"
         :tempMin="dayWeather?.tempMin"
         :precipitation="dayWeather?.precipitation ?? 0"
@@ -16,12 +15,12 @@
 
       <details class="overflow-hidden rounded-box border border-base-300 bg-base-100 text-sm">
         <summary class="cursor-pointer select-none px-4 py-2.5 font-medium text-base-content">
-          <AppIcon name="compass-3-line" class="mr-1.5" />信息按科学重要性排序 · 排序依据
+          <AppIcon name="compass-3-line" class="mr-1.5" />{{ t('order.title') }}
         </summary>
         <ol class="space-y-1.5 border-t border-base-200 px-4 py-2.5 text-xs text-base-content/70">
-          <li><b class="text-amber-600">① 光照与昼夜节律（含水温）</b> <span class="text-base-content/40">Light &amp; rhythm · Water temp</span> — 晨昏窗口最基础、最稳定；水温决定代谢上限</li>
-          <li><b class="text-sky-600">② 潮汐与水流</b> <span class="text-base-content/40">Tide &amp; current</span> — 近海/河口关键，搬运饵料（含涌浪）</li>
-          <li><b class="text-teal-600">③ 风、浪、气压</b> <span class="text-base-content/40">Wind, waves &amp; pressure</span> — 通过水体扰动起作用</li>
+          <li><b class="text-amber-600">{{ t('order.light') }}</b> — {{ t('order.lightNote') }}</li>
+          <li><b class="text-sky-600">{{ t('order.tide') }}</b> — {{ t('order.tideNote') }}</li>
+          <li><b class="text-teal-600">{{ t('order.wind') }}</b> — {{ t('order.windNote') }}</li>
         </ol>
       </details>
 
@@ -29,7 +28,6 @@
         :majors="biteTimes.majors"
         :minors="biteTimes.minors"
         :moonPhase="biteTimes.moonPhase"
-        :moonPhaseName="biteTimes.moonPhaseName"
         :moonIllumination="biteTimes.moonIllumination"
         :sunrise="biteTimes.sunrise"
         :sunset="biteTimes.sunset"
@@ -79,7 +77,8 @@ import TideChart from './charts/TideChart.vue'
 import WindWaveChart from './charts/WindWaveChart.vue'
 import VerdictSection from './VerdictSection.vue'
 import BiteTimesSection from './BiteTimesSection.vue'
-import { getWmoInfo, getWmoZh } from '../utils/wmoCodes.js'
+import { getWmoInfo, getWmoLabel } from '../utils/wmoCodes.js'
+import { useI18n } from '../composables/useI18n.js'
 
 const props = defineProps({
   rating: { type: Object, default: () => ({ score: 0, label: '', factors: { light: 50, tide: 50, temp: 50, windWave: 50, pressure: 50 } }) },
@@ -93,10 +92,12 @@ const props = defineProps({
   sunTimes: Object
 })
 
+const { t, locale, localeCode } = useI18n()
+
 const formattedDate = computed(() => {
   if (!props.dayWeather?.date) return ''
   const date = new Date(props.dayWeather.date)
-  return date.toLocaleDateString('zh-CN', { weekday: 'long', month: 'long', day: 'numeric' })
+  return date.toLocaleDateString(localeCode.value, { weekday: 'long', month: 'long', day: 'numeric' })
 })
 
 const weatherCode = computed(() => {
@@ -110,14 +111,9 @@ const weatherIcon = computed(() => {
   return getWmoInfo(weatherCode.value).icon
 })
 
-const weatherDescZh = computed(() => {
-  if (weatherCode.value === null) return '—'
-  return getWmoZh(weatherCode.value)
-})
-
-const weatherDescEn = computed(() => {
-  if (weatherCode.value === null) return '—'
-  return getWmoInfo(weatherCode.value).description
+const weatherDesc = computed(() => {
+  if (weatherCode.value === null) return t('weather.unknown')
+  return getWmoLabel(weatherCode.value, locale.value) || t('weather.unknown')
 })
 
 const seaTempTrend = computed(() => {

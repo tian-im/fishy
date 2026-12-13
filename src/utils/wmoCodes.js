@@ -45,6 +45,7 @@ const wmoZh = {
   95: '雷暴', 96: '雷暴伴冰雹', 99: '强雷暴伴冰雹'
 }
 
-export function getWmoZh(code) {
-  return wmoZh[code] || getWmoInfo(code).description
+export function getWmoLabel(code, locale = 'en') {
+  if (!wmoCodes[code]) return null
+  return locale === 'zh' ? wmoZh[code] : wmoCodes[code].description
 }

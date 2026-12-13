@@ -3,36 +3,35 @@
     <div class="card-body p-4">
       <div class="flex items-center gap-2.5">
         <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white" style="background:#0ea5e9">2</span>
-        <h3 class="text-base font-semibold text-base-content">潮汐与水流</h3>
-        <span class="text-[10px] uppercase tracking-wide text-base-content/40">Tide &amp; Current</span>
+        <h3 class="text-base font-semibold text-base-content">{{ t('chart.tideTitle') }}</h3>
       </div>
       <div class="h-[220px]">
         <v-chart :option="chartOption" autoresize group="fishy" />
       </div>
 
       <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-content/60">
-        <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#0069ff"></span>潮高 Tide</span>
-        <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#14b8a6"></span>涌浪 Swell</span>
-        <span class="flex items-center gap-1 text-base-content/60"><AppIcon name="sun-foggy-line" /> 晨光</span>
-        <span class="flex items-center gap-1 text-base-content/60"><AppIcon name="sun-line" class="text-amber-500" /> 日出</span>
-        <span class="flex items-center gap-1 text-base-content/60"><AppIcon name="sun-line" class="text-orange-500" /> 日落</span>
-        <span class="flex items-center gap-1 text-base-content/60"><AppIcon name="moon-line" /> 暮光</span>
-        <span v-if="now" class="text-base-content/70">│ 现在</span>
+        <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#0069ff"></span>{{ t('chart.tide') }}</span>
+        <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#14b8a6"></span>{{ t('chart.swell') }}</span>
+        <span class="flex items-center gap-1 text-base-content/60"><AppIcon name="sun-foggy-line" /> {{ t('chart.dawn') }}</span>
+        <span class="flex items-center gap-1 text-base-content/60"><AppIcon name="sun-line" class="text-amber-500" /> {{ t('chart.sunrise') }}</span>
+        <span class="flex items-center gap-1 text-base-content/60"><AppIcon name="sun-line" class="text-orange-500" /> {{ t('chart.sunset') }}</span>
+        <span class="flex items-center gap-1 text-base-content/60"><AppIcon name="moon-line" /> {{ t('chart.dusk') }}</span>
+        <span v-if="now" class="whitespace-nowrap text-base-content/70">│ {{ t('chart.now') }}</span>
       </div>
 
       <!-- 潮汐极值 + 洋流 -->
       <div class="flex flex-wrap justify-center gap-3 border-t border-base-200 pt-3">
         <span class="flex items-center gap-1 text-xs text-base-content/60">
-          <AppIcon name="arrow-up-line" class="text-success" /> 最高潮 {{ highTideText }}
+          <AppIcon name="arrow-up-line" class="text-success" /> {{ t('chart.highTide') }} {{ highTideText }}
         </span>
         <span class="flex items-center gap-1 text-xs text-base-content/60">
-          <AppIcon name="arrow-down-line" class="text-error" /> 最低潮 {{ lowTideText }}
+          <AppIcon name="arrow-down-line" class="text-error" /> {{ t('chart.lowTide') }} {{ lowTideText }}
         </span>
         <span class="flex items-center gap-1 text-xs text-base-content/60">
-          <AppIcon name="windy-line" /> 流速 {{ formattedVelocity }}
+          <AppIcon name="windy-line" /> {{ t('chart.currentSpeed') }} {{ formattedVelocity }}
         </span>
         <span class="flex items-center gap-1 text-xs text-base-content/60">
-          <AppIcon name="compass-3-line" /> 流向
+          <AppIcon name="compass-3-line" /> {{ t('chart.currentDirection') }}
           <AppIcon
             name="arrow-up-line"
             :style="{ transform: `rotate(${currentDirection}deg)`, color: '#0069ff' }"
@@ -54,6 +53,7 @@ import { LineChart } from 'echarts/charts'
 import { GridComponent, TooltipComponent, AxisPointerComponent, MarkPointComponent, MarkLineComponent, MarkAreaComponent } from 'echarts/components'
 import { convertHeight, formatTime, degreesToCompass, convertWindSpeed, formatAxisNumber } from '../../utils/format.js'
 import { useUnits } from '../../composables/useUnits.js'
+import { useI18n } from '../../composables/useI18n.js'
 import { chartColors, skyBands, sunMarkLine } from '../../utils/chartColors.js'
 
 use([CanvasRenderer, LineChart, GridComponent, TooltipComponent, AxisPointerComponent, MarkPointComponent, MarkLineComponent, MarkAreaComponent])
@@ -74,6 +74,7 @@ const props = defineProps({
 })
 
 const { heightUnit, windUnit } = useUnits()
+const { t, localeCode } = useI18n()
 
 function formatHeight(value) {
   const converted = convertHeight(value, heightUnit.value)
@@ -119,19 +120,19 @@ const chartOption = computed(() => {
 
   const markLineData = []
   if (toMs(props.dawn)) {
-    markLineData.push(sunMarkLine(toMs(props.dawn), '晨光'))
+    markLineData.push(sunMarkLine(toMs(props.dawn), t('chart.dawn')))
   }
   if (toMs(props.sunrise)) {
-    markLineData.push(sunMarkLine(toMs(props.sunrise), '日出'))
+    markLineData.push(sunMarkLine(toMs(props.sunrise), t('chart.sunrise')))
   }
   if (toMs(props.sunset)) {
-    markLineData.push(sunMarkLine(toMs(props.sunset), '日落'))
+    markLineData.push(sunMarkLine(toMs(props.sunset), t('chart.sunset')))
   }
   if (toMs(props.dusk)) {
-    markLineData.push(sunMarkLine(toMs(props.dusk), '暮光'))
+    markLineData.push(sunMarkLine(toMs(props.dusk), t('chart.dusk')))
   }
   if (props.now) {
-    markLineData.push({ xAxis: props.now, lineStyle: { color: '#021431', type: 'solid', width: 1.5 }, label: { formatter: '现在', position: 'insideEndTop', fontSize: 9, color: '#021431' } })
+    markLineData.push({ xAxis: props.now, lineStyle: { color: '#021431', type: 'solid', width: 1.5 }, label: { formatter: t('chart.now'), position: 'insideEndTop', fontSize: 9, color: '#021431' } })
   }
 
   // Tide heights are non-negative (LAT datum); pad the top so the line never
@@ -172,7 +173,7 @@ const chartOption = computed(() => {
     yAxis: [
       {
         type: 'value',
-        name: `潮高 ${unit}`,
+        name: t('chart.tideAxis', { unit }),
         min: yMin,
         max: yMax,
         nameTextStyle: { fontSize: 10 },
@@ -181,7 +182,7 @@ const chartOption = computed(() => {
       },
       {
         type: 'value',
-        name: `涌浪 ${unit}`,
+        name: t('chart.swellAxis', { unit }),
         position: 'right',
         nameTextStyle: { fontSize: 10 },
         axisLabel: { fontSize: 9, formatter: formatAxisNumber },
@@ -190,7 +191,7 @@ const chartOption = computed(() => {
     ],
     series: [
       {
-        name: '潮高 Tide',
+        name: t('chart.tide'),
         type: 'line',
         yAxisIndex: 0,
         smooth: true,
@@ -212,7 +213,7 @@ const chartOption = computed(() => {
         markArea
       },
       {
-        name: '涌浪 Swell',
+        name: t('chart.swell'),
         type: 'line',
         yAxisIndex: 1,
         smooth: true,
@@ -227,12 +228,12 @@ const chartOption = computed(() => {
 
 const highTideText = computed(() => {
   if (!props.highTides.length) return '—'
-  return props.highTides.map(t => `${formatTime(t.time)} ${formatHeight(t.height)}`).join(' · ')
+  return props.highTides.map(tide => `${formatTime(tide.time, localeCode.value)} ${formatHeight(tide.height)}`).join(' · ')
 })
 
 const lowTideText = computed(() => {
   if (!props.lowTides.length) return '—'
-  return props.lowTides.map(t => `${formatTime(t.time)} ${formatHeight(t.height)}`).join(' · ')
+  return props.lowTides.map(tide => `${formatTime(tide.time, localeCode.value)} ${formatHeight(tide.height)}`).join(' · ')
 })
 
 const formattedVelocity = computed(() => {
@@ -244,6 +245,6 @@ const formattedVelocity = computed(() => {
 
 const directionText = computed(() => {
   if (props.currentDirection === null || props.currentDirection === undefined) return '—'
-  return degreesToCompass(props.currentDirection)
+  return degreesToCompass(props.currentDirection, localeCode.value)
 })
 </script>

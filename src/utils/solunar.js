@@ -26,15 +26,15 @@ function toNaiveLocal(date, timezone) {
   return `${get('year')}-${get('month')}-${get('day')}T${get('hour')}:${get('minute')}`
 }
 
-export function getMoonPhaseName(phase) {
-  if (phase < 0.0625 || phase >= 0.9375) return 'New Moon'
-  if (phase < 0.1875) return 'Waxing Crescent'
-  if (phase < 0.3125) return 'First Quarter'
-  if (phase < 0.4375) return 'Waxing Gibbous'
-  if (phase < 0.5625) return 'Full Moon'
-  if (phase < 0.6875) return 'Waning Gibbous'
-  if (phase < 0.8125) return 'Last Quarter'
-  return 'Waning Crescent'
+export function getMoonPhaseKey(phase) {
+  if (phase < 0.0625 || phase >= 0.9375) return 'newMoon'
+  if (phase < 0.1875) return 'waxingCrescent'
+  if (phase < 0.3125) return 'firstQuarter'
+  if (phase < 0.4375) return 'waxingGibbous'
+  if (phase < 0.5625) return 'fullMoon'
+  if (phase < 0.6875) return 'waningGibbous'
+  if (phase < 0.8125) return 'lastQuarter'
+  return 'waningCrescent'
 }
 
 export function calcBiteTimes(date, lat, lng) {
@@ -78,7 +78,7 @@ export function calcBiteTimes(date, lat, lng) {
     majors,
     minors,
     moonPhase: moonIllum.phase,
-    moonPhaseName: getMoonPhaseName(moonIllum.phase),
+    moonPhaseKey: getMoonPhaseKey(moonIllum.phase),
     moonIllumination: moonIllum.fraction,
     moonrise: moonTimes.rise,
     moonset: moonTimes.set,

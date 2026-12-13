@@ -12,6 +12,7 @@ import { useTides } from './composables/useTides.js'
 import { useBiteTimes } from './composables/useBiteTimes.js'
 import { useFishingRating } from './composables/useFishingRating.js'
 import { useUnits } from './composables/useUnits.js'
+import { useI18n } from './composables/useI18n.js'
 import { sunTimesLocal } from './utils/solunar.js'
 
 const { location } = useLocation()
@@ -21,6 +22,7 @@ const { fetchTides, getDayTideData } = useTides()
 const { calculateBiteTimes } = useBiteTimes()
 const { calculateRating, ratingToLabel } = useFishingRating()
 const { windUnit, tempUnit, heightUnit } = useUnits()
+const { t } = useI18n()
 
 const selectedDay = ref(0)
 const isLoading = ref(false)
@@ -104,7 +106,7 @@ const currentTideData = computed(() => {
 
 const currentBiteTimes = computed(() => {
   const date = currentDayWeather.value?.date
-  if (!date) return { majors: [], minors: [], moonPhase: 0, moonPhaseName: '', moonIllumination: 0 }
+  if (!date) return { majors: [], minors: [], moonPhase: 0, moonPhaseKey: 'newMoon', moonIllumination: 0 }
   return calculateBiteTimes(date, location.value.lat, location.value.lng)
 })
 
@@ -119,14 +121,6 @@ const currentSunTimes = computed(() => {
   return sunTimesLocal(date, location.value.lat, location.value.lng, weatherData.value?.timezone || 'UTC')
 })
 
-const VERDICT_ZH = {
-  Excellent: '很适合出钓',
-  Good: '建议出钓',
-  Fair: '一般',
-  Poor: '谨慎',
-  Bad: '不建议'
-}
-
 const currentRating = computed(() => {
   const weatherDay = currentDayWeather.value
   const marineSummary = currentMarineSummary.value
@@ -136,7 +130,7 @@ const currentRating = computed(() => {
   const score = calculateRating(weatherDay, marineSummary, biteTimes, pressureTrend)
   return {
     score,
-    label: VERDICT_ZH[ratingToLabel(score)] || ratingToLabel(score)
+    label: t(`verdict.${ratingToLabel(score).toLowerCase()}`)
   }
 })
 
@@ -170,7 +164,7 @@ onMounted(() => {
 
     <div v-if="isLoading" class="flex flex-col items-center justify-center gap-4 py-16 text-base-content/60">
       <span class="loading loading-spinner loading-lg text-primary"></span>
-      <span>Loading weather data...</span>
+      <span>{{ t('loading') }}</span>
     </div>
 
     <template v-else>
