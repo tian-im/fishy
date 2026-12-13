@@ -10,12 +10,12 @@
       </div>
 
       <div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-base-content/60">
-        <span><span class="mr-1 inline-block h-0.5 w-4 align-middle" style="background:#3b82f6"></span>{{ t('chart.wind') }}</span>
-        <span><span class="mr-1 inline-block h-0.5 w-4 align-middle" style="background:#111827"></span>{{ t('chart.gust') }}</span>
-        <span><span class="mr-1 inline-block h-0.5 w-4 align-middle" style="background:#eab308"></span>{{ t('chart.pressure') }}</span>
-        <span><span class="mr-1 inline-block h-0.5 w-4 align-middle" style="background:#3b82f6"></span>{{ t('chart.wave') }}</span>
-        <span><span class="mr-1 inline-block h-0.5 w-4 align-middle" style="background:#111827"></span>{{ t('chart.period') }}</span>
-        <span><span class="mr-1 inline-block h-2 w-2 align-middle" style="background:#60a5fa"></span>{{ t('chart.arrows') }}</span>
+        <span><span class="mr-1 inline-block h-0.5 w-4 align-middle" :style="{ background: chartColors.windLine }"></span>{{ t('chart.wind') }}</span>
+        <span><span class="mr-1 inline-block h-0.5 w-4 align-middle" :style="dashSwatch(chartColors.gustLine)"></span>{{ t('chart.gust') }}</span>
+        <span><span class="mr-1 inline-block h-0.5 w-4 align-middle" :style="{ background: chartColors.pressureLine }"></span>{{ t('chart.pressure') }}</span>
+        <span><span class="mr-1 inline-block h-0.5 w-4 align-middle" :style="{ background: chartColors.waveLine }"></span>{{ t('chart.wave') }}</span>
+        <span><span class="mr-1 inline-block h-0.5 w-4 align-middle" :style="dashSwatch(chartColors.periodLine)"></span>{{ t('chart.period') }}</span>
+        <span><span class="mr-1 inline-block h-2 w-2 align-middle" style="background:#94a3b8"></span>{{ t('chart.arrows') }}</span>
         <span class="flex items-center gap-1 text-base-content/60"><AppIcon name="sun-foggy-line" /> {{ t('chart.dawn') }}</span>
         <span class="flex items-center gap-1 text-base-content/60"><AppIcon name="sun-line" class="text-amber-500" /> {{ t('chart.sunrise') }}</span>
         <span class="flex items-center gap-1 text-base-content/60"><AppIcon name="sun-line" class="text-orange-500" /> {{ t('chart.sunset') }}</span>
@@ -37,7 +37,7 @@ import { GridComponent, TooltipComponent, AxisPointerComponent, MarkLineComponen
 import { convertWindSpeed, convertHeight, formatAxisNumber } from '../../utils/format.js'
 import { useUnits } from '../../composables/useUnits.js'
 import { useI18n } from '../../composables/useI18n.js'
-import { windArrowStyle, waveArrowStyle, skyBands, sunMarkLine } from '../../utils/chartColors.js'
+import { chartColors, windArrowStyle, waveArrowStyle, skyBands, sunMarkLine } from '../../utils/chartColors.js'
 
 use([CanvasRenderer, LineChart, ScatterChart, GridComponent, TooltipComponent, AxisPointerComponent, MarkLineComponent, MarkAreaComponent])
 
@@ -67,6 +67,10 @@ function toMs(t) {
 function fmtHM(ms) {
   const d = new Date(ms)
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+
+function dashSwatch(color) {
+  return { backgroundImage: `repeating-linear-gradient(90deg, ${color} 0 4px, transparent 4px 8px)` }
 }
 
 // Direction arrows: a real arrow symbol (solid fill + outline), centered on
@@ -182,13 +186,13 @@ const chartOption = computed(() => {
       { gridIndex: 1, type: 'value', name: t('chart.periodAxis'), min: 0, position: 'right', nameTextStyle: { fontSize: 9, color: '#94a3b8' }, axisLabel: { fontSize: 9, color: '#94a3b8', formatter: formatAxisNumber }, splitLine: { show: false } }
     ],
     series: [
-      { name: t('chart.wind'), type: 'line', xAxisIndex: 0, yAxisIndex: 0, smooth: true, showSymbol: false, symbol: 'path://M0,-10 L5,-3 L2,-3 L2,10 L-2,10 L-2,-3 L-5,-3 Z', symbolSize: 12, itemStyle: { color: '#3b82f6' }, lineStyle: { color: '#3b82f6', width: 2 }, data: props.windSpeeds.map((w, i) => [ts[i], w == null ? null : +convertedWind[i].toFixed(1)]), markLine: buildMarkline(true), markArea: markArea(Math.ceil(maxWind)) },
-      { name: t('chart.gust'), type: 'line', xAxisIndex: 0, yAxisIndex: 0, smooth: true, showSymbol: false, itemStyle: { color: '#111827' }, lineStyle: { color: '#111827', width: 1.2, type: 'dashed' }, data: props.windGusts.map((g, i) => [ts[i], g == null ? null : +convertedGust[i].toFixed(1)]) },
-      { name: t('chart.pressure'), type: 'line', xAxisIndex: 0, yAxisIndex: 1, smooth: true, showSymbol: false, itemStyle: { color: '#eab308' }, lineStyle: { color: '#eab308', width: 1.5 }, data: props.pressures.map((p, i) => [ts[i], p == null ? null : +p.toFixed(1)]) },
+      { name: t('chart.wind'), type: 'line', xAxisIndex: 0, yAxisIndex: 0, smooth: true, showSymbol: false, symbol: 'path://M0,-10 L5,-3 L2,-3 L2,10 L-2,10 L-2,-3 L-5,-3 Z', symbolSize: 12, itemStyle: { color: chartColors.windLine }, lineStyle: { color: chartColors.windLine, width: 2 }, data: props.windSpeeds.map((w, i) => [ts[i], w == null ? null : +convertedWind[i].toFixed(1)]), markLine: buildMarkline(true), markArea: markArea(Math.ceil(maxWind)) },
+      { name: t('chart.gust'), type: 'line', xAxisIndex: 0, yAxisIndex: 0, smooth: true, showSymbol: false, itemStyle: { color: chartColors.gustLine }, lineStyle: { color: chartColors.gustLine, width: 1.5, type: 'dashed' }, data: props.windGusts.map((g, i) => [ts[i], g == null ? null : +convertedGust[i].toFixed(1)]) },
+      { name: t('chart.pressure'), type: 'line', xAxisIndex: 0, yAxisIndex: 1, smooth: true, showSymbol: false, itemStyle: { color: chartColors.pressureLine }, lineStyle: { color: chartColors.pressureLine, width: 1.5 }, data: props.pressures.map((p, i) => [ts[i], p == null ? null : +p.toFixed(1)]) },
       arrowSeries(0, 0, t('chart.windDirection'), windRows, windArrowStyle, 1),
-      { name: t('chart.wave'), type: 'line', xAxisIndex: 1, yAxisIndex: 2, smooth: true, showSymbol: false, symbol: 'path://M0,-10 L5,-3 L2,-3 L2,10 L-2,10 L-2,-3 L-5,-3 Z', symbolSize: 12, itemStyle: { color: '#3b82f6' }, lineStyle: { color: '#3b82f6', width: 2 }, areaStyle: { color: 'rgba(59,130,246,.10)' }, data: props.waveHeights.map((h, i) => [ts[i], h == null ? null : +convertedWave[i].toFixed(2)]), markLine: buildMarkline(false), markArea: markArea(Math.ceil(maxWave * 10) / 10) },
+      { name: t('chart.wave'), type: 'line', xAxisIndex: 1, yAxisIndex: 2, smooth: true, showSymbol: false, symbol: 'path://M0,-10 L5,-3 L2,-3 L2,10 L-2,10 L-2,-3 L-5,-3 Z', symbolSize: 12, itemStyle: { color: chartColors.waveLine }, lineStyle: { color: chartColors.waveLine, width: 2 }, areaStyle: { color: chartColors.waveArea }, data: props.waveHeights.map((h, i) => [ts[i], h == null ? null : +convertedWave[i].toFixed(2)]), markLine: buildMarkline(false), markArea: markArea(Math.ceil(maxWave * 10) / 10) },
       arrowSeries(1, 2, t('chart.waveDirection'), waveRows, waveArrowStyle, 1),
-      { name: t('chart.period'), type: 'line', xAxisIndex: 1, yAxisIndex: 3, smooth: true, showSymbol: true, symbol: 'circle', symbolSize: 5, itemStyle: { color: '#111827' }, lineStyle: { color: '#111827', width: 1.5 }, data: props.swellPeriods.map((v, i) => [ts[i], v == null ? null : +v.toFixed(1)]) }
+      { name: t('chart.period'), type: 'line', xAxisIndex: 1, yAxisIndex: 3, smooth: true, showSymbol: true, symbol: 'circle', symbolSize: 5, itemStyle: { color: chartColors.periodLine }, lineStyle: { color: chartColors.periodLine, width: 1.2 }, data: props.swellPeriods.map((v, i) => [ts[i], v == null ? null : +v.toFixed(1)]) }
     ]
   }
 })

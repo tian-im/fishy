@@ -8,11 +8,16 @@ export const chartColors = {
   success: '#2bb7c4',
   warning: '#f5b64c',
   error: '#e5484d',
-  windLine: '#3b82f6',
-  gustLine: '#111827',
-  pressureLine: '#eab308',
-  waveLine: '#3b82f6',
-  periodLine: '#6366f1'
+  // Air is blue, water is teal, pressure is dark amber. Secondary series reuse
+  // their primary's hue with a dashed, lighter or thinner stroke instead of a
+  // near-black, which would out-read the series it describes.
+  windLine: '#2563eb',
+  gustLine: '#3b82f6',
+  pressureLine: '#b45309',
+  waveLine: '#0d9488',
+  waveArea: 'rgba(13, 148, 136, 0.10)',
+  periodLine: '#0f766e',
+  swellLine: '#0d9488'
 }
 
 // Direction-arrow colors. Each returns a light fill, a mid-tone fill used on
@@ -25,7 +30,7 @@ export function windArrowStyle(speedKmh) {
 }
 
 export function waveArrowStyle() {
-  return { fill: '#bfdbfe', hover: '#60a5fa', outline: '#1e40af' }
+  return { fill: '#ccfbf1', hover: '#2dd4bf', outline: '#115e59' }
 }
 
 // WillyWeather-style sky shading: light-purple night, pale-yellow dawn, pale-orange dusk.

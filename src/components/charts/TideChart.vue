@@ -10,8 +10,8 @@
       </div>
 
       <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-content/60">
-        <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#0069ff"></span>{{ t('chart.tide') }}</span>
-        <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style="background:#14b8a6"></span>{{ t('chart.swell') }}</span>
+        <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" :style="{ background: chartColors.primary }"></span>{{ t('chart.tide') }}</span>
+        <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" :style="{ background: chartColors.swellLine }"></span>{{ t('chart.swell') }}</span>
         <span class="flex items-center gap-1 text-base-content/60"><AppIcon name="sun-foggy-line" /> {{ t('chart.dawn') }}</span>
         <span class="flex items-center gap-1 text-base-content/60"><AppIcon name="sun-line" class="text-amber-500" /> {{ t('chart.sunrise') }}</span>
         <span class="flex items-center gap-1 text-base-content/60"><AppIcon name="sun-line" class="text-orange-500" /> {{ t('chart.sunset') }}</span>
@@ -34,7 +34,7 @@
           <AppIcon name="compass-3-line" /> {{ t('chart.currentDirection') }}
           <AppIcon
             name="arrow-up-line"
-            :style="{ transform: `rotate(${currentDirection}deg)`, color: '#0069ff' }"
+            :style="{ transform: `rotate(${currentDirection}deg)`, color: chartColors.primary }"
           />
           {{ directionText }}
         </span>
@@ -219,8 +219,8 @@ const chartOption = computed(() => {
         smooth: true,
         showSymbol: false,
         data: convertedSwells.map((v, i) => [ts[i], +v.toFixed(2)]),
-        itemStyle: { color: '#14b8a6' },
-        lineStyle: { color: '#14b8a6', width: 1.5, type: 'dashed' }
+        itemStyle: { color: chartColors.swellLine },
+        lineStyle: { color: chartColors.swellLine, width: 1.5, type: 'dashed' }
       }
     ]
   }
