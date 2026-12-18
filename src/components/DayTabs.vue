@@ -3,7 +3,7 @@
     <div class="relative">
       <button
         type="button"
-        class="absolute left-1 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-base-100 text-base-content shadow-md transition-opacity hover:bg-base-100/90 disabled:opacity-25"
+        class="absolute left-1 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-base-300 bg-base-100 text-base-content shadow-md transition hover:bg-base-200 active:scale-95 disabled:opacity-50 disabled:hover:bg-base-100"
         :disabled="!canPrev"
         :aria-label="t('dayTabs.prevDay')"
         @click="goPrev"
@@ -36,7 +36,7 @@
 
       <button
         type="button"
-        class="absolute right-1 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-base-100 text-base-content shadow-md transition-opacity hover:bg-base-100/90 disabled:opacity-25"
+        class="absolute right-1 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-base-300 bg-base-100 text-base-content shadow-md transition hover:bg-base-200 active:scale-95 disabled:opacity-50 disabled:hover:bg-base-100"
         :disabled="!canNext"
         :aria-label="t('dayTabs.nextDay')"
         @click="goNext"
