@@ -16,6 +16,7 @@ const messages = {
     search: { placeholder: 'Search city...', recent: 'Recent', clear: 'Clear' },
     gps: { useCurrentLocation: 'Use current location' },
     location: { current: 'Current Location' },
+    dayTabs: { prevDay: 'Previous day', nextDay: 'Next day' },
     weather: { unknown: 'Unknown' },
     verdict: {
       excellent: 'Excellent',
@@ -108,6 +109,7 @@ const messages = {
     search: { placeholder: '搜索城市…', recent: '最近', clear: '清除' },
     gps: { useCurrentLocation: '使用当前位置' },
     location: { current: '当前位置' },
+    dayTabs: { prevDay: '前一天', nextDay: '后一天' },
     weather: { unknown: '未知' },
     verdict: {
       excellent: '很适合出钓',

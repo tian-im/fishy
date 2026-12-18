@@ -3,6 +3,7 @@ import { computed } from 'vue'
 
 import arrowDownLine from 'remixicon/icons/Arrows/arrow-down-line.svg?raw'
 import arrowDownSLine from 'remixicon/icons/Arrows/arrow-down-s-line.svg?raw'
+import arrowLeftSLine from 'remixicon/icons/Arrows/arrow-left-s-line.svg?raw'
 import arrowRightSLine from 'remixicon/icons/Arrows/arrow-right-s-line.svg?raw'
 import arrowRightUpLine from 'remixicon/icons/Arrows/arrow-right-up-line.svg?raw'
 import arrowUpLine from 'remixicon/icons/Arrows/arrow-up-line.svg?raw'
@@ -39,6 +40,7 @@ import windyLine from 'remixicon/icons/Weather/windy-line.svg?raw'
 const icons = {
   'arrow-down-line': arrowDownLine,
   'arrow-down-s-line': arrowDownSLine,
+  'arrow-left-s-line': arrowLeftSLine,
   'arrow-right-s-line': arrowRightSLine,
   'arrow-right-up-line': arrowRightUpLine,
   'arrow-up-line': arrowUpLine,
