@@ -1,9 +1,9 @@
 <template>
   <div class="bg-base-200 py-3">
-    <div class="relative">
+    <div class="flex items-center gap-1.5 px-2">
       <button
         type="button"
-        class="absolute left-1 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-base-300 bg-base-100 text-base-content shadow-md transition hover:bg-base-200 active:scale-95 disabled:opacity-50 disabled:hover:bg-base-100"
+        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-base-300 bg-base-100 text-base-content shadow-md transition hover:bg-base-200 active:scale-95 disabled:opacity-50 disabled:hover:bg-base-100"
         :disabled="!canPrev"
         :aria-label="t('dayTabs.prevDay')"
         @click="goPrev"
@@ -11,7 +11,7 @@
         <AppIcon name="arrow-left-s-line" class="text-xl" />
       </button>
 
-      <div ref="scroller" class="relative flex gap-2.5 overflow-x-auto px-4 pb-2">
+      <div ref="scroller" class="relative flex flex-1 gap-2.5 overflow-x-auto pb-2">
         <div
           v-for="(day, index) in days"
           :key="index"
@@ -36,7 +36,7 @@
 
       <button
         type="button"
-        class="absolute right-1 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-base-300 bg-base-100 text-base-content shadow-md transition hover:bg-base-200 active:scale-95 disabled:opacity-50 disabled:hover:bg-base-100"
+        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-base-300 bg-base-100 text-base-content shadow-md transition hover:bg-base-200 active:scale-95 disabled:opacity-50 disabled:hover:bg-base-100"
         :disabled="!canNext"
         :aria-label="t('dayTabs.nextDay')"
         @click="goNext"
