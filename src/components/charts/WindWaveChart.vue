@@ -27,7 +27,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
 import VChart from 'vue-echarts'
 import AppIcon from '../AppIcon.vue'
 import { use } from 'echarts/core'
@@ -59,6 +59,20 @@ const props = defineProps({
 
 const { windUnit, heightUnit } = useUnits()
 const { t } = useI18n()
+
+// 手机窄屏上 24 个逐时风向箭头挤在一起，改为每 2 小时一个（step 2）；
+// 桌面保持每小时（step 1）。
+const isNarrow = ref(false)
+let mql = null
+const onBreakpointChange = (e) => { isNarrow.value = e.matches }
+onMounted(() => {
+  mql = window.matchMedia('(max-width: 639px)')
+  isNarrow.value = mql.matches
+  mql.addEventListener('change', onBreakpointChange)
+})
+onBeforeUnmount(() => {
+  mql?.removeEventListener('change', onBreakpointChange)
+})
 
 function toMs(t) {
   return t ? new Date(t).getTime() : null
@@ -189,9 +203,9 @@ const chartOption = computed(() => {
       { name: t('chart.wind'), type: 'line', xAxisIndex: 0, yAxisIndex: 0, smooth: true, showSymbol: false, symbol: 'path://M0,-10 L5,-3 L2,-3 L2,10 L-2,10 L-2,-3 L-5,-3 Z', symbolSize: 12, itemStyle: { color: chartColors.windLine }, lineStyle: { color: chartColors.windLine, width: 2 }, data: props.windSpeeds.map((w, i) => [ts[i], w == null ? null : +convertedWind[i].toFixed(1)]), markLine: buildMarkline(true), markArea: markArea(Math.ceil(maxWind)) },
       { name: t('chart.gust'), type: 'line', xAxisIndex: 0, yAxisIndex: 0, smooth: true, showSymbol: false, itemStyle: { color: chartColors.gustLine }, lineStyle: { color: chartColors.gustLine, width: 1.5, type: 'dashed' }, data: props.windGusts.map((g, i) => [ts[i], g == null ? null : +convertedGust[i].toFixed(1)]) },
       { name: t('chart.pressure'), type: 'line', xAxisIndex: 0, yAxisIndex: 1, smooth: true, showSymbol: false, itemStyle: { color: chartColors.pressureLine }, lineStyle: { color: chartColors.pressureLine, width: 1.5 }, data: props.pressures.map((p, i) => [ts[i], p == null ? null : +p.toFixed(1)]) },
-      arrowSeries(0, 0, t('chart.windDirection'), windRows, windArrowStyle, 1),
+      arrowSeries(0, 0, t('chart.windDirection'), windRows, windArrowStyle, isNarrow.value ? 2 : 1),
       { name: t('chart.wave'), type: 'line', xAxisIndex: 1, yAxisIndex: 2, smooth: true, showSymbol: false, symbol: 'path://M0,-10 L5,-3 L2,-3 L2,10 L-2,10 L-2,-3 L-5,-3 Z', symbolSize: 12, itemStyle: { color: chartColors.waveLine }, lineStyle: { color: chartColors.waveLine, width: 2 }, areaStyle: { color: chartColors.waveArea }, data: props.waveHeights.map((h, i) => [ts[i], h == null ? null : +convertedWave[i].toFixed(2)]), markLine: buildMarkline(false), markArea: markArea(Math.ceil(maxWave * 10) / 10) },
-      arrowSeries(1, 2, t('chart.waveDirection'), waveRows, waveArrowStyle, 1),
+      arrowSeries(1, 2, t('chart.waveDirection'), waveRows, waveArrowStyle, isNarrow.value ? 2 : 1),
       { name: t('chart.period'), type: 'line', xAxisIndex: 1, yAxisIndex: 3, smooth: true, showSymbol: true, symbol: 'circle', symbolSize: 5, itemStyle: { color: chartColors.periodLine }, lineStyle: { color: chartColors.periodLine, width: 1.2 }, data: props.swellPeriods.map((v, i) => [ts[i], v == null ? null : +v.toFixed(1)]) }
     ]
   }
